@@ -1,0 +1,209 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AllocationRole {
+  MANDATORY
+  ROTATING
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PENDING
+  INACTIVE
+  PAST_DUE
+}
+
+enum LeadStatus {
+  PENDING_ALLOCATION
+  ALLOCATED
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+model Service {
+  id                Int      @id
+  code              String   @unique
+  name              String
+  description       String
+  requiredProviders Int      @default(3)
+  rotationCursor    Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  rules       ServiceProviderRule[]
+  leads       Lead[]
+  assignments LeadAssignment[]
+
+  @@map("services")
+}
+
+model Provider {
+  id                 Int                @id
+  code               String             @unique
+  name               String
+  email              String             @unique
+  isActive           Boolean            @default(true)
+  subscriptionStatus SubscriptionStatus @default(ACTIVE)
+  monthlyQuota       Int                @default(10)
+  remainingQuota     Int                @default(10)
+  cycleLeadsReceived Int                @default(0)
+  totalLeadsReceived Int                @default(0)
+  lastQuotaResetAt   DateTime           @default(now())
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  rules            ServiceProviderRule[]
+  leadAssignments  LeadAssignment[]
+  notifications    NotificationLog[]
+  payments         SubscriptionPayment[]
+  paymentEvents    PaymentEvent[]
+
+  @@map("providers")
+}
+
+model ServiceProviderRule {
+  id            Int            @id @default(autoincrement())
+  serviceId     Int
+  providerId    Int
+  role          AllocationRole
+  rotationOrder Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  service  Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([serviceId, providerId])
+  @@index([serviceId, role, rotationOrder])
+  @@map("service_provider_rules")
+}
+
+model Lead {
+  id            String     @id @default(cuid())
+  customerName  String
+  mobileNumber  String
+  city          String
+  serviceId     Int
+  description   String
+  status        LeadStatus @default(PENDING_ALLOCATION)
+  pendingReason String?
+  allocatedAt   DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  service       Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  assignments   LeadAssignment[]
+  notifications NotificationLog[]
+
+  @@unique([mobileNumber, serviceId])
+  @@index([status, createdAt])
+  @@index([serviceId, createdAt])
+  @@map("leads")
+}
+
+model LeadAssignment {
+  id             String         @id @default(cuid())
+  leadId         String
+  providerId     Int
+  serviceId      Int
+  assignmentType AllocationRole
+  assignedAt     DateTime       @default(now())
+
+  lead         Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  provider     Provider         @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  service      Service          @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  notification NotificationLog?
+
+  @@unique([leadId, providerId])
+  @@index([providerId, assignedAt])
+  @@map("lead_assignments")
+}
+
+model NotificationLog {
+  id               String             @id @default(cuid())
+  leadAssignmentId String             @unique
+  leadId           String
+  providerId       Int
+  channel          String             @default("EMAIL")
+  recipientEmail   String
+  status           NotificationStatus @default(PENDING)
+  attemptCount     Int                @default(0)
+  lastError        String?
+  sentAt           DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  assignment LeadAssignment @relation(fields: [leadAssignmentId], references: [id], onDelete: Cascade)
+  lead       Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  provider   Provider       @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("notification_logs")
+}
+
+model SubscriptionPayment {
+  id             String        @id @default(cuid())
+  providerId     Int
+  amountInr      Int           @default(999)
+  currency       String        @default("INR")
+  planName       String
+  status         PaymentStatus @default(PENDING)
+  gatewayOrderId String        @unique
+  lastEventId    String?
+  failureReason  String?
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  provider Provider       @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  events   PaymentEvent[]
+
+  @@index([providerId, createdAt])
+  @@map("subscription_payments")
+}
+
+model PaymentEvent {
+  id               String   @id @default(cuid())
+  eventId          String?  @unique
+  paymentId        String?
+  providerId       Int?
+  eventType        String
+  signatureValid   Boolean
+  processingResult String
+  payloadJson      Json
+  createdAt        DateTime @default(now())
+
+  payment  SubscriptionPayment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  provider Provider?            @relation(fields: [providerId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@map("payment_events")
+}
+
+model RealtimeEvent {
+  id          Int      @id @default(autoincrement())
+  eventType   String
+  providerIds Int[]
+  summary     String
+  payload     Json
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("realtime_events")
+}
