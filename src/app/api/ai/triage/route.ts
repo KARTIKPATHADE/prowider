@@ -20,7 +20,7 @@ export async function GET() {
         enabledCount: discovery.enabledCount,
         unavailableReason: discovery.unavailableReason,
         recoveryUrl: discovery.recoveryUrl,
-        models: discovery.models.slice(0, 20),
+        models: discovery.models,
       },
       { headers: { 'Cache-Control': 'no-store' } }
     );

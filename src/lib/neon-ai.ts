@@ -9,6 +9,8 @@ export interface GatewayModelSummary {
   name: string;
   ownedBy: string;
   enabled: boolean;
+  supportsChat: boolean;
+  expirationDate: string | null;
   unavailableReason: string | null;
   recoveryUrl: string | null;
 }
@@ -53,6 +55,11 @@ export async function discoverGatewayModels(): Promise<GatewayModelsDiscovery> {
       name?: string;
       owned_by?: string;
       enabled?: boolean;
+      expiration_date?: string | null;
+      features?: {
+        chat?: boolean;
+        responses?: boolean;
+      };
       unavailable_reason?: string | null;
       recovery_url?: string | null;
     }>;
@@ -63,6 +70,8 @@ export async function discoverGatewayModels(): Promise<GatewayModelsDiscovery> {
     name: m.name ?? m.id,
     ownedBy: m.owned_by ?? 'unknown',
     enabled: Boolean(m.enabled),
+    supportsChat: Boolean(m.features?.chat || m.features?.responses),
+    expirationDate: m.expiration_date ?? null,
     unavailableReason: m.unavailable_reason ?? null,
     recoveryUrl: m.recovery_url ?? null,
   }));
@@ -108,9 +117,11 @@ export async function triageEnquiryWithAi(params: {
 
   const chosen =
     params.modelId ??
-    discovery.models.find((m) => m.enabled)?.id ??
+    discovery.models.find((m) => m.enabled && m.supportsChat && !m.expirationDate)?.id ??
+    discovery.models.find((m) => m.enabled && m.supportsChat)?.id ??
+    discovery.models.find((m) => m.supportsChat && !m.expirationDate)?.id ??
     discovery.models[0]?.id ??
-    'gpt-5-mini';
+    'gemma-3-12b';
 
   if (discovery.enabledCount === 0 && discovery.unavailableReason) {
     return {
