@@ -16,10 +16,11 @@ Submits a customer enquiry, enforces duplicate `(mobileNumber, serviceId)` uniqu
   "mobileNumber": "9999999999",
   "city": "Pune",
   "serviceType": "SERVICE_1",
-  "description": "Need end-to-end service assistance in Pune."
+  "description": "Need end-to-end service assistance in Pune.",
+  "attachmentKey": "enquiries/optional-object-key.txt"
 }
 ```
-> Note: `serviceType` accepts `"SERVICE_1"`, `"SERVICE_2"`, `"SERVICE_3"` (or `"Service 1"`, `"Service 2"`, `"Service 3"`). Mobile numbers are normalized (e.g., `+91 999-999-9999` -> `9999999999`).
+> Note: `serviceType` accepts `"SERVICE_1"`, `"SERVICE_2"`, `"SERVICE_3"` (or `"Service 1"`, `"Service 2"`, `"Service 3"`). Mobile numbers are normalized (e.g., `+91 999-999-9999` -> `9999999999`), and `attachmentKey` is optional (returned by `POST /api/storage/attachments`).
 
 **Responses**
 - `201 Created`: Lead persisted and distributed (or marked `PENDING_ALLOCATION` with `pendingReason`).
@@ -154,3 +155,26 @@ Unauthenticated requests receive `401 Unauthorized`.
 
 ### `GET /api/health`
 Runs `SELECT 1` against PostgreSQL and returns `{ "ok": true, "status": "healthy", "database": "postgresql" }`.
+
+---
+
+## 6. Neon Services Endpoints (Storage, AI Gateway, Realtime, Diagnostics)
+
+### `/api/storage/attachments`
+Manages customer requirement attachments stored in the private Neon Object Storage bucket (`uploads`) via `files-sdk/neon`:
+- **`POST /api/storage/attachments`**: Accepts `multipart/form-data` (`file` field) or JSON (`{ fileName, contentType?, content }`), up to `5 MB`. Returns `201 Created` with `{ ok: true, bucket: "uploads", key, presignedUrl, sizeBytes }`.
+- **`GET /api/storage/attachments`**:
+  - With `?key=<objectKey>`: Returns a short-lived presigned URL (`{ ok: true, key, presignedUrl }`), or streams raw bytes when `&download=1` is passed.
+  - Without `key`: Lists objects under `?prefix=` (default `"enquiries/"`).
+- **`DELETE /api/storage/attachments?key=<objectKey>`**: Deletes the specified object from `uploads`.
+
+### `/api/ai/triage`
+Connects to Neon AI Gateway (`@neon/ai-sdk-provider` + Vercel AI SDK):
+- **`GET /api/ai/triage`**: Queries gateway `/v1/models` and returns `{ ok: true, baseUrl, totalCount, enabledCount, unavailableReason, recoveryUrl, models }`.
+- **`POST /api/ai/triage`**: Accepts `{ description, city?, modelId? }`. Returns `{ ok: true, modelId, suggestedService, summary }` when AI Gateway credits are enabled, or `403` (`paid_plan_required` with `recoveryUrl`) when org credits are not yet funded.
+
+### `GET / POST /api/realtime/seal`
+Uses `@neon/realtime/server` (`createRealtime`, `rawSql`) to issue signed capability tokens (`{ ok: true, url, dbName, sealedProviders, sealedLeads }`) for live dashboard subscriptions.
+
+### `GET / POST /api/neon/verify`
+Runs live diagnostics across all 5 Neon services (`postgres`, `functions`, `objectStorage`, `realtime`, `aiGateway`) and returns per-service health and metadata.

@@ -1,6 +1,6 @@
 # Prowider — Lead Generation & Automatic Distribution System
 
-A reliable full-stack lead generation, automatic multi-provider distribution, real-time monitoring, and webhook-driven subscription platform built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Prisma ORM**, and **PostgreSQL (Prisma Postgres)**.
+A reliable full-stack lead generation, automatic multi-provider distribution, real-time monitoring, and webhook-driven subscription platform built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Prisma ORM**, and **Neon (PostgreSQL, Functions, Object Storage, Realtime, AI Gateway)**.
 
 - **Live Demo URL**: https://prowider-azure.vercel.app
 - **GitHub Repository**: https://github.com/KARTIKPATHADE/prowider
@@ -13,9 +13,9 @@ A reliable full-stack lead generation, automatic multi-provider distribution, re
 | Route | Purpose | Access |
 | --- | --- | --- |
 | `/` | Architecture & allocation rules overview | Public |
-| `/request-service` | Customer enquiry form with duplicate `(mobileNumber, serviceId)` prevention | Public |
-| `/dashboard` | 8-provider common testing dashboard with search, service filter, pagination, and real-time SSE auto-updates | Public |
-| `/test-tools` | Automated concurrency tests (1/10/20 simultaneous leads), webhook simulator, provider active toggles, pending allocation & failed notification recovery, and live DB invariants | Protected (`TEST_TOOLS_SECRET`) |
+| `/request-service` | Customer enquiry form with duplicate `(mobileNumber, serviceId)` prevention, optional Neon Object Storage file upload (`uploads` bucket), and optional AI service suggestion | Public |
+| `/dashboard` | 8-provider common testing dashboard with search, service filter, pagination, presigned attachment downloads, SSE auto-updates, and Neon Realtime live status | Public |
+| `/test-tools` | Automated concurrency tests (1/10/20 simultaneous leads), webhook simulator, provider active toggles, pending allocation & failed notification recovery, live DB invariants, and 5-service Neon stack verifier | Protected (`TEST_TOOLS_SECRET`) |
 
 ---
 
@@ -41,7 +41,7 @@ All application state, allocation rules, rotation cursors, quotas, webhook event
 1. **`services`** — Stores the 3 services, `requiredProviders` (`3`), and `rotationCursor` (persisted round-robin index across server restarts).
 2. **`providers`** — Stores the 8 providers, `isActive`, `subscriptionStatus`, `monthlyQuota` (`10`), `remainingQuota`, `cycleLeadsReceived`, `totalLeadsReceived`, and SQL `CHECK` constraints (`remainingQuota >= 0`, `remainingQuota <= monthlyQuota`, `cycleLeadsReceived >= 0`).
 3. **`service_provider_rules`** — Persists each provider's offered services and role (`MANDATORY` vs `ROTATING`) plus deterministic `rotationOrder`, protected by `UNIQUE(serviceId, providerId)`.
-4. **`leads`** — Customer enquiries with normalized `mobileNumber`, `status` (`ALLOCATED` | `PENDING_ALLOCATION`), and `pendingReason`. Enforces **`UNIQUE(mobileNumber, serviceId)`** at the PostgreSQL index level so simultaneous duplicate enquiries for the same mobile + service fail cleanly (`409 Conflict`) while different services for the same mobile succeed.
+4. **`leads`** — Customer enquiries with normalized `mobileNumber`, optional `attachmentKey` (Neon Object Storage key), `status` (`ALLOCATED` | `PENDING_ALLOCATION`), and `pendingReason`. Enforces **`UNIQUE(mobileNumber, serviceId)`** at the PostgreSQL index level so simultaneous duplicate enquiries for the same mobile + service fail cleanly (`409 Conflict`) while different services for the same mobile succeed.
 5. **`lead_assignments`** — Links each allocated lead to its 3 providers (`MANDATORY` / `ROTATING`), protected by **`UNIQUE(leadId, providerId)`** so a provider can never receive the same lead twice.
 6. **`notification_logs`** — One log per assignment (`UNIQUE(leadAssignmentId)`) tracking `EMAIL` status (`PENDING`, `SENT`, `FAILED`), `attemptCount`, and `lastError`. Retrying failed notifications updates `notification_logs` without ever duplicating `lead_assignments`.
 7. **`subscription_payments`** — Tracks subscription checkout orders starting in `PENDING` status (`gatewayOrderId` unique).
@@ -78,7 +78,7 @@ All application state, allocation rules, rotation cursors, quotas, webhook event
 
 ### Prerequisites
 - **Node.js** 22+ (tested on Node.js 26.x)
-- **PostgreSQL** database (e.g., Prisma Postgres or local/hosted PostgreSQL)
+- **Neon CLI** (`npm i -g neon@latest`) linked to a Neon project with `postgres`, `ai-gateway`, `object-storage`, `functions`, and `realtime` enabled (or local PostgreSQL for core lead/webhook flows)
 
 ### Steps
 
@@ -89,14 +89,16 @@ All application state, allocation rules, rotation cursors, quotas, webhook event
    npm install
    ```
 
-2. **Configure environment variables**
-   Copy `.env.example` to `.env.local` and set your PostgreSQL URLs and secrets:
+2. **Provision Neon services & pull environment variables**
    ```bash
-   cp .env.example .env.local
+   neon deploy
    ```
-   Required variables:
-   - `DATABASE_URL` — Direct PostgreSQL connection string (used by Prisma migrations & seed)
-   - `DATABASE_URL_POOLED` — Pooled PostgreSQL URL (optional; falls back to `DATABASE_URL`)
+   Or copy `.env.example` to `.env.local` and configure:
+   - `DATABASE_URL` / `DATABASE_URL_UNPOOLED` — Neon pooled & direct PostgreSQL connection strings
+   - `NEON_BRANCH`, `NEON_BRANCH_ID`, `NEON_FUNCTION_HOST_SUFFIX` — Deployed Neon Functions metadata
+   - `NEON_REALTIME_URL`, `NEON_REALTIME_SECRET` — Neon Realtime WebSocket & sealing secret
+   - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` — Neon Object Storage (`uploads` bucket)
+   - `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` — Neon AI Gateway credentials
    - `WEBHOOK_SECRET` — Random hex/base64 secret (minimum 16 characters)
    - `TEST_TOOLS_SECRET` — Evaluator access key for `/test-tools` (minimum 8 characters)
 
@@ -118,17 +120,21 @@ All application state, allocation rules, rotation cursors, quotas, webhook event
    # Unit tests (allocation rules, rotation fairness, validation, HMAC security)
    npm test
 
+   # Neon 5-service integration verification
+   npx tsx tests/neon-verify.ts
+
    # Full 8-step live E2E suite (against running local or deployed server)
    npx tsx tests/e2e-verify.ts
    ```
 
 ---
 
-## Deployment Details (Vercel + Prisma Postgres)
+## Deployment Details (Vercel + Neon)
 
-1. Deployed on **Vercel** (`prowider`) using Node.js 26.x runtime (Fluid Compute).
-2. Database provisioned via **Prisma Postgres** (`prowider-db`) on Vercel Marketplace (`DATABASE_URL` and `DATABASE_URL_POOLED` auto-injected).
-3. `WEBHOOK_SECRET` and `TEST_TOOLS_SECRET` stored as Vercel Secret Environment Variables across `production` and `preview`.
+1. Deployed on **Vercel** (`prowider`) using Node.js 26.x runtime (`pg` pool + `@vercel/functions` `attachDatabasePool`).
+2. Backed by **Neon** (`BooKmyPackers`, branch `production`, `aws-ap-southeast-1`, Postgres 18):
+   - **Postgres** (`neondb`), **Functions** (`hello` from `hello.ts`), **Object Storage** (private `uploads` bucket via `files-sdk/neon`), **Realtime** (`@neon/realtime`), and **AI Gateway** (`@neon/ai-sdk-provider`, requiring prepaid org credits on Neon Billing for live completions).
+3. `WEBHOOK_SECRET`, `TEST_TOOLS_SECRET`, and the 13 Neon variables are configured on Vercel (`production`).
 4. Build pipeline runs `prisma generate && next build`.
 
 ---
@@ -142,4 +148,8 @@ See [docs/API.md](./docs/API.md) for full request/response schemas and status co
 - `GET /api/events` — Real-time SSE stream (`text/event-stream`)
 - `POST /api/subscribe` — Create `PENDING` subscription payment
 - `POST /api/webhook/payment-success` — Signature-verified, idempotent payment webhook
+- `POST / GET / DELETE /api/storage/attachments` — Neon Object Storage upload, presigned download/list, and cleanup
+- `GET / POST /api/ai/triage` — Neon AI Gateway model discovery and service triage
+- `GET / POST /api/realtime/seal` — Neon Realtime query sealing tokens
+- `GET / POST /api/neon/verify` — Unified probe across all 5 Neon services
 - `POST/GET/DELETE /api/test-tools/auth`, `GET /api/test-tools/state`, `POST /api/test-tools/simulate-webhook`, `PATCH /api/test-tools/providers/[id]`, `POST /api/test-tools/retry`, `POST /api/test-tools/reset` — Protected testing & recovery endpoints
