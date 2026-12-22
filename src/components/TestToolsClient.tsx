@@ -430,6 +430,26 @@ export function TestToolsClient() {
     });
   }
 
+  async function handleVerifyNeonStack() {
+    await runOperation('neon-verify', 'Verify Neon 5-Service Stack', async () => {
+      const res = await fetch('/api/neon/verify', { method: 'POST' });
+      const json = await res.json();
+      const checks = json.checks ?? {};
+      const passedCount = ['postgres', 'functions', 'objectStorage', 'realtime', 'aiGateway'].filter(
+        (k) => checks[k]?.ok
+      ).length;
+      return {
+        ok: res.ok && passedCount >= 4,
+        summary: `Neon Stack Check: ${passedCount}/5 services executed full round-trip (${Object.entries(
+          checks
+        )
+          .map(([k, v]) => `${k}:${(v as { ok?: boolean })?.ok ? 'OK' : 'WARN'}`)
+          .join(', ')})`,
+        details: json,
+      };
+    });
+  }
+
   if (!authChecked) {
     return (
       <div className="mx-auto flex max-w-4xl items-center justify-center px-4 py-16 text-sm text-slate-500">
@@ -517,6 +537,15 @@ export function TestToolsClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={busyAction !== null}
+            onClick={handleVerifyNeonStack}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50"
+          >
+            <Zap className="h-3.5 w-3.5" />
+            Verify Neon 5 Services
+          </button>
           <button
             type="button"
             onClick={() => fetchState()}

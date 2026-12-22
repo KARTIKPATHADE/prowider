@@ -84,6 +84,7 @@ async function executeAllocationLocked(
     mobileNumber: string;
     city: string;
     description: string;
+    attachmentKey: string | null;
     createdAt: Date;
   };
   serviceCode: string;
@@ -138,6 +139,7 @@ async function executeAllocationLocked(
     mobileNumber: string;
     city: string;
     description: string;
+    attachmentKey: string | null;
     createdAt: Date;
   };
 
@@ -149,6 +151,7 @@ async function executeAllocationLocked(
         city: params.createLeadInput.city,
         serviceId: lockedService.id,
         description: params.createLeadInput.description,
+        attachmentKey: params.createLeadInput.attachmentKey ?? null,
         status: plan.status,
         pendingReason: plan.pendingReason,
         allocatedAt: plan.status === 'ALLOCATED' ? new Date() : null,
@@ -159,6 +162,7 @@ async function executeAllocationLocked(
         mobileNumber: true,
         city: true,
         description: true,
+        attachmentKey: true,
         createdAt: true,
       },
     });
@@ -176,6 +180,7 @@ async function executeAllocationLocked(
         mobileNumber: true,
         city: true,
         description: true,
+        attachmentKey: true,
         createdAt: true,
       },
     });
@@ -303,6 +308,7 @@ export interface SubmitEnquiryResult {
     serviceCode: string;
     serviceName: string;
     description: string;
+    attachmentKey: string | null;
     status: 'ALLOCATED' | 'PENDING_ALLOCATION';
     pendingReason: string | null;
     createdAt: string;
@@ -391,6 +397,7 @@ export async function submitEnquiryAndAllocate(
       serviceCode: txResult.serviceCode,
       serviceName: txResult.serviceName,
       description: txResult.lead.description,
+      attachmentKey: txResult.lead.attachmentKey,
       status: txResult.status,
       pendingReason: txResult.pendingReason,
       createdAt: txResult.lead.createdAt.toISOString(),

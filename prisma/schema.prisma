@@ -101,6 +101,7 @@ model Lead {
   city          String
   serviceId     Int
   description   String
+  attachmentKey String?
   status        LeadStatus @default(PENDING_ALLOCATION)
   pendingReason String?
   allocatedAt   DateTime?

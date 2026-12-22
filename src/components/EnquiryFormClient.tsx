@@ -8,11 +8,14 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  FileUp,
   Loader2,
   Mail,
+  Paperclip,
   Phone,
   ShieldCheck,
   Sparkles,
+  Wand2,
 } from 'lucide-react';
 import { SERVICES_CONFIG, type ServiceCode } from '@/lib/constants';
 import { parseServiceCode } from '@/lib/validation';
@@ -27,6 +30,7 @@ interface EnquiryApiSuccess {
     serviceCode: string;
     serviceName: string;
     description: string;
+    attachmentKey: string | null;
     status: 'ALLOCATED' | 'PENDING_ALLOCATION';
     pendingReason: string | null;
     createdAt: string;
@@ -54,6 +58,13 @@ export function EnquiryFormClient() {
   const [city, setCity] = useState('');
   const [serviceType, setServiceType] = useState<ServiceCode>(initialService);
   const [description, setDescription] = useState('');
+  const [attachmentKey, setAttachmentKey] = useState<string | null>(null);
+  const [attachmentUrl, setAttachmentUrl] = useState<string | null>(null);
+  const [attachmentName, setAttachmentName] = useState<string | null>(null);
+  const [uploadingFile, setUploadingFile] = useState(false);
+
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -78,6 +89,7 @@ export function EnquiryFormClient() {
           city,
           serviceType,
           description,
+          ...(attachmentKey ? { attachmentKey } : {}),
         }),
       });
 
@@ -118,6 +130,66 @@ export function EnquiryFormClient() {
     setMobileNumber('');
     setCity('');
     setDescription('');
+    setAttachmentKey(null);
+    setAttachmentUrl(null);
+    setAttachmentName(null);
+    setAiNotice(null);
+  }
+
+  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingFile(true);
+    setErrorMsg(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/storage/attachments', {
+        method: 'POST',
+        body: fd,
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setErrorMsg(json.error ?? 'Failed to upload attachment to Neon Object Storage.');
+        return;
+      }
+      setAttachmentKey(json.key);
+      setAttachmentUrl(json.presignedUrl);
+      setAttachmentName(file.name);
+    } catch {
+      setErrorMsg('Failed to upload attachment.');
+    } finally {
+      setUploadingFile(false);
+    }
+  }
+
+  async function handleAiTriage() {
+    if (description.trim().length < 5) {
+      setAiNotice('Please write at least 5 characters in the requirement description first.');
+      return;
+    }
+    setAiLoading(true);
+    setAiNotice(null);
+    try {
+      const res = await fetch('/api/ai/triage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description, city }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setAiNotice(json.message ?? json.error ?? 'AI Gateway unavailable.');
+        return;
+      }
+      if (json.suggestedService) {
+        setServiceType(json.suggestedService);
+      }
+      setAiNotice(`AI (${json.modelId}) suggested ${json.suggestedService}: ${json.summary}`);
+    } catch {
+      setAiNotice('Unable to reach Neon AI Gateway.');
+    } finally {
+      setAiLoading(false);
+    }
   }
 
   return (
@@ -409,12 +481,27 @@ export function EnquiryFormClient() {
           </div>
 
           <div>
-            <label
-              htmlFor="description"
-              className="mb-1.5 block text-sm font-medium text-slate-800"
-            >
-              Description of the Requirement <span className="text-rose-500">*</span>
-            </label>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="description"
+                className="block text-sm font-medium text-slate-800"
+              >
+                Description of the Requirement <span className="text-rose-500">*</span>
+              </label>
+              <button
+                type="button"
+                disabled={aiLoading}
+                onClick={handleAiTriage}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+              >
+                {aiLoading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Wand2 className="h-3.5 w-3.5" />
+                )}
+                AI Suggest Service
+              </button>
+            </div>
             <textarea
               id="description"
               name="description"
@@ -427,8 +514,52 @@ export function EnquiryFormClient() {
               placeholder="Describe your service requirement, timeline, and location details..."
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
             />
+            {aiNotice && (
+              <p className="mt-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs text-slate-700">
+                {aiNotice}
+              </p>
+            )}
             {fieldErrors.description && (
               <p className="mt-1 text-xs text-rose-600">{fieldErrors.description}</p>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs text-slate-700">
+                <Paperclip className="h-4 w-4 text-slate-500" />
+                <span>
+                  Optional Requirement Brief (stored in private Neon Object Storage bucket{' '}
+                  <code className="font-mono">uploads</code>)
+                </span>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                {uploadingFile ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <FileUp className="h-3.5 w-3.5" />
+                )}
+                <span>{uploadingFile ? 'Uploading...' : 'Attach File'}</span>
+                <input type="file" onChange={handleFileUpload} className="hidden" />
+              </label>
+            </div>
+            {attachmentKey && (
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800">
+                <span>
+                  Uploaded: <span className="font-semibold">{attachmentName}</span> (
+                  <span className="font-mono">{attachmentKey}</span>)
+                </span>
+                {attachmentUrl && (
+                  <a
+                    href={attachmentUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold underline"
+                  >
+                    Presigned Link
+                  </a>
+                )}
+              </div>
             )}
           </div>
 

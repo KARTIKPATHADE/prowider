@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createRealtimeClient, type SealedLiveQuery } from '@neon/realtime/client';
 import {
   AlertTriangle,
   ChevronLeft,
@@ -10,6 +11,7 @@ import {
   Loader2,
   Mail,
   MapPin,
+  Paperclip,
   Phone,
   Radio,
   RefreshCw,
@@ -18,6 +20,7 @@ import {
   UserX,
 } from 'lucide-react';
 import type { ProviderDashboardCard } from '@/lib/dashboard-service';
+import type { LiveProviderSummaryRow } from '@/lib/neon-realtime';
 
 interface DashboardApiPayload {
   ok: boolean;
@@ -52,6 +55,7 @@ export function DashboardClient() {
   const [pageSize, setPageSize] = useState(5);
 
   const [sseConnected, setSseConnected] = useState(false);
+  const [neonRealtimeStatus, setNeonRealtimeStatus] = useState<string>('connecting');
   const [liveBanner, setLiveBanner] = useState<string | null>(null);
   const [highlightedProviders, setHighlightedProviders] = useState<number[]>([]);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
@@ -183,6 +187,46 @@ export function DashboardClient() {
     };
   }, [fetchDashboard]);
 
+  // Neon Realtime WebSocket live query subscription (auto-updates on committed Postgres changes)
+  useEffect(() => {
+    let active = true;
+    let client: ReturnType<typeof createRealtimeClient> | null = null;
+    let unsubscribeFn: (() => void) | null = null;
+
+    async function connectNeonRealtime() {
+      try {
+        const res = await fetch('/api/realtime/seal', { method: 'POST', cache: 'no-store' });
+        if (!res.ok || !active) return;
+        const json = (await res.json()) as {
+          ok: boolean;
+          url?: string;
+          sealedProviders?: SealedLiveQuery<LiveProviderSummaryRow>;
+        };
+        if (!json.ok || !json.url || !json.sealedProviders || !active) return;
+
+        client = createRealtimeClient({ url: json.url });
+        const sub = client.subscribe(json.sealedProviders);
+        unsubscribeFn = sub.onChange((snapshot) => {
+          if (!active) return;
+          setNeonRealtimeStatus(snapshot.status);
+          if (snapshot.status === 'live') {
+            void fetchDashboard(true);
+          }
+        });
+      } catch {
+        if (active) setNeonRealtimeStatus('error');
+      }
+    }
+
+    void connectNeonRealtime();
+
+    return () => {
+      active = false;
+      if (unsubscribeFn) unsubscribeFn();
+      if (client) client.close();
+    };
+  }, [fetchDashboard]);
+
   async function handleRequestSubscription(providerId: number) {
     setSubscribingProviderId(providerId);
     setSubscriptionNotice(null);
@@ -219,6 +263,16 @@ export function DashboardClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <span
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${
+              neonRealtimeStatus === 'live'
+                ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                : 'border-slate-200 bg-slate-100 text-slate-600'
+            }`}
+          >
+            <Radio className={`h-3.5 w-3.5 ${neonRealtimeStatus === 'live' ? 'animate-pulse' : ''}`} />
+            Neon Realtime: {neonRealtimeStatus}
+          </span>
           <span
             className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${
               sseConnected
@@ -573,6 +627,17 @@ export function DashboardClient() {
                             </div>
 
                             <p className="mt-1.5 text-slate-700">{lead.description}</p>
+                            {lead.attachmentKey && (
+                              <a
+                                href={`/api/storage/attachments?key=${encodeURIComponent(lead.attachmentKey)}&download=1`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 hover:underline"
+                              >
+                                <Paperclip className="h-3 w-3" />
+                                Download Brief ({lead.attachmentKey.split('/').pop()})
+                              </a>
+                            )}
                             {lead.notificationError && (
                               <p className="mt-1 text-[11px] text-rose-600">
                                 Delivery error: {lead.notificationError}

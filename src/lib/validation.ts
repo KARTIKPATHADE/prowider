@@ -73,6 +73,13 @@ export const enquiryInputSchema = z.object({
     .trim()
     .min(5, 'Description must be at least 5 characters.')
     .max(2000, 'Description must be at most 2000 characters.'),
+  attachmentKey: z
+    .string()
+    .trim()
+    .min(1)
+    .max(512)
+    .regex(/^[a-zA-Z0-9._/-]+$/, 'Invalid attachment key format.')
+    .optional(),
   // Optional test-only simulation flag; ignored unless authorized via test-tools auth
   simulateNotificationFailure: z.boolean().optional(),
   failProviderId: z.number().int().min(1).max(8).optional(),

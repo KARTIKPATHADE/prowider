@@ -99,10 +99,11 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
 }
 
 async function main() {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
-    throw new Error('DATABASE_URL is required to run seed.');
+  const rawUrl = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+  if (!rawUrl) {
+    throw new Error('DATABASE_URL_UNPOOLED or DATABASE_URL is required to run seed.');
   }
+  const connectionString = rawUrl.replace('sslmode=require', 'sslmode=verify-full');
   const pool = new Pool({ connectionString });
   const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 

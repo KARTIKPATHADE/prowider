@@ -18,6 +18,7 @@ export interface ProviderLeadItem {
   serviceCode: string;
   serviceName: string;
   description: string;
+  attachmentKey: string | null;
   assignmentType: 'MANDATORY' | 'ROTATING';
   assignedAt: string;
   notificationStatus: 'PENDING' | 'SENT' | 'FAILED';
@@ -155,6 +156,7 @@ export async function getDashboardData(params: DashboardQueryParams = {}) {
           serviceCode: a.service.code,
           serviceName: a.service.name,
           description: a.lead.description,
+          attachmentKey: a.lead.attachmentKey,
           assignmentType: a.assignmentType,
           assignedAt: a.assignedAt.toISOString(),
           notificationStatus: a.notification?.status ?? 'PENDING',
