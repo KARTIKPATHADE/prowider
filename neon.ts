@@ -6,7 +6,7 @@ export default defineConfig({
     realtime: true,
   },
   auth: false,
-  aiGateway: true,
+  aiGateway: false,
   functions: {
     hello: { name: "Hello World", source: "./hello.ts" },
   },

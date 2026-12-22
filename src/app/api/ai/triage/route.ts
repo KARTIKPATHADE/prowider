@@ -10,29 +10,17 @@ const triageSchema = z.object({
 
 export async function GET() {
   await connection();
-  try {
-    const discovery = await discoverGatewayModels();
-    return NextResponse.json(
-      {
-        ok: true,
-        baseUrl: discovery.baseUrl,
-        totalCount: discovery.totalCount,
-        enabledCount: discovery.enabledCount,
-        unavailableReason: discovery.unavailableReason,
-        recoveryUrl: discovery.recoveryUrl,
-        models: discovery.models,
-      },
-      { headers: { 'Cache-Control': 'no-store' } }
-    );
-  } catch (error) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: error instanceof Error ? error.message : 'Failed to query AI Gateway models.',
-      },
-      { status: 502 }
-    );
-  }
+  const discovery = await discoverGatewayModels();
+  return NextResponse.json(
+    {
+      ok: true,
+      mode: discovery.enabledCount > 0 ? 'neon-ai-gateway' : 'free-rule-classifier',
+      totalCount: discovery.totalCount,
+      enabledCount: discovery.enabledCount,
+      models: discovery.models,
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 export async function POST(request: Request) {
@@ -51,19 +39,6 @@ export async function POST(request: Request) {
     );
   }
 
-  try {
-    const result = await triageEnquiryWithAi(parsed.data);
-    if (!result.ok) {
-      return NextResponse.json(result, { status: result.httpStatus });
-    }
-    return NextResponse.json(result);
-  } catch (error) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: error instanceof Error ? error.message : 'AI Gateway triage failed.',
-      },
-      { status: 502 }
-    );
-  }
+  const result = await triageEnquiryWithAi(parsed.data);
+  return NextResponse.json(result, { headers: { 'Cache-Control': 'no-store' } });
 }

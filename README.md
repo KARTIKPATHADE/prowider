@@ -1,6 +1,6 @@
 # Prowider — Lead Generation & Automatic Distribution System
 
-A reliable full-stack lead generation, automatic multi-provider distribution, real-time monitoring, and webhook-driven subscription platform built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Prisma ORM**, and **Neon (PostgreSQL, Functions, Object Storage, Realtime, AI Gateway)**.
+A reliable full-stack lead generation, automatic multi-provider distribution, real-time monitoring, and webhook-driven subscription platform built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Prisma ORM**, and **Neon (PostgreSQL, Functions, Object Storage, Realtime)**.
 
 - **Live Demo URL**: https://prowider-azure.vercel.app
 - **GitHub Repository**: https://github.com/KARTIKPATHADE/prowider
@@ -13,9 +13,9 @@ A reliable full-stack lead generation, automatic multi-provider distribution, re
 | Route | Purpose | Access |
 | --- | --- | --- |
 | `/` | Architecture & allocation rules overview | Public |
-| `/request-service` | Customer enquiry form with duplicate `(mobileNumber, serviceId)` prevention, optional Neon Object Storage file upload (`uploads` bucket), and optional AI service suggestion | Public |
+| `/request-service` | Customer enquiry form with duplicate `(mobileNumber, serviceId)` prevention, optional Neon Object Storage file upload (`uploads` bucket), and built-in smart service suggestion (`/api/ai/triage`) | Public |
 | `/dashboard` | 8-provider common testing dashboard with search, service filter, pagination, presigned attachment downloads, SSE auto-updates, and Neon Realtime live status | Public |
-| `/test-tools` | Automated concurrency tests (1/10/20 simultaneous leads), webhook simulator, provider active toggles, pending allocation & failed notification recovery, live DB invariants, and 5-service Neon stack verifier | Protected (`TEST_TOOLS_SECRET`) |
+| `/test-tools` | Automated concurrency tests (1/10/20 simultaneous leads), webhook simulator, provider active toggles, pending allocation & failed notification recovery, live DB invariants, and Neon free stack verifier | Protected (`TEST_TOOLS_SECRET`) |
 
 ---
 
@@ -78,7 +78,7 @@ All application state, allocation rules, rotation cursors, quotas, webhook event
 
 ### Prerequisites
 - **Node.js** 22+ (tested on Node.js 26.x)
-- **Neon CLI** (`npm i -g neon@latest`) linked to a Neon project with `postgres`, `ai-gateway`, `object-storage`, `functions`, and `realtime` enabled (or local PostgreSQL for core lead/webhook flows)
+- **Neon CLI** (`npm i -g neon@latest`) linked to a Neon project with Free-tier `postgres`, `object-storage`, `functions`, and `realtime` enabled (or local PostgreSQL for core lead/webhook flows)
 
 ### Steps
 
@@ -98,7 +98,7 @@ All application state, allocation rules, rotation cursors, quotas, webhook event
    - `NEON_BRANCH`, `NEON_BRANCH_ID`, `NEON_FUNCTION_HOST_SUFFIX` — Deployed Neon Functions metadata
    - `NEON_REALTIME_URL`, `NEON_REALTIME_SECRET` — Neon Realtime WebSocket & sealing secret
    - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` — Neon Object Storage (`uploads` bucket)
-   - `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` — Neon AI Gateway credentials
+   - `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` — Optional Neon AI Gateway credentials (`/api/ai/triage` automatically uses free rule-based service classification when omitted or unfunded)
    - `WEBHOOK_SECRET` — Random hex/base64 secret (minimum 16 characters)
    - `TEST_TOOLS_SECRET` — Evaluator access key for `/test-tools` (minimum 8 characters)
 
@@ -120,7 +120,7 @@ All application state, allocation rules, rotation cursors, quotas, webhook event
    # Unit tests (allocation rules, rotation fairness, validation, HMAC security)
    npm test
 
-   # Neon 5-service integration verification
+   # Neon stack integration verification
    npx tsx tests/neon-verify.ts
 
    # Full 8-step live E2E suite (against running local or deployed server)
@@ -132,9 +132,9 @@ All application state, allocation rules, rotation cursors, quotas, webhook event
 ## Deployment Details (Vercel + Neon)
 
 1. Deployed on **Vercel** (`prowider`) using Node.js 26.x runtime (`pg` pool + `@vercel/functions` `attachDatabasePool`).
-2. Backed by **Neon** (`BooKmyPackers`, branch `production`, `aws-ap-southeast-1`, Postgres 18):
-   - **Postgres** (`neondb`), **Functions** (`hello` from `hello.ts`), **Object Storage** (private `uploads` bucket via `files-sdk/neon`), **Realtime** (`@neon/realtime`), and **AI Gateway** (`@neon/ai-sdk-provider`, requiring prepaid org credits on Neon Billing for live completions).
-3. `WEBHOOK_SECRET`, `TEST_TOOLS_SECRET`, and the 13 Neon variables are configured on Vercel (`production`).
+2. Backed by **Neon Free Tier** (`BooKmyPackers`, branch `production`, `aws-ap-southeast-1`, Postgres 18):
+   - **Postgres** (`neondb`), **Functions** (`hello` from `hello.ts`), **Object Storage** (private `uploads` bucket via `files-sdk/neon`), and **Realtime** (`@neon/realtime`), plus zero-cost built-in service classification fallback in `/api/ai/triage` (optional Neon AI Gateway when funded).
+3. `WEBHOOK_SECRET`, `TEST_TOOLS_SECRET`, and the Neon environment variables are configured on Vercel (`production`).
 4. Build pipeline runs `prisma generate && next build`.
 
 ---
@@ -149,7 +149,7 @@ See [docs/API.md](./docs/API.md) for full request/response schemas and status co
 - `POST /api/subscribe` — Create `PENDING` subscription payment
 - `POST /api/webhook/payment-success` — Signature-verified, idempotent payment webhook
 - `POST / GET / DELETE /api/storage/attachments` — Neon Object Storage upload, presigned download/list, and cleanup
-- `GET / POST /api/ai/triage` — Neon AI Gateway model discovery and service triage
+- `GET / POST /api/ai/triage` — Smart service triage (free rule-based classifier or optional Neon AI Gateway)
 - `GET / POST /api/realtime/seal` — Neon Realtime query sealing tokens
-- `GET / POST /api/neon/verify` — Unified probe across all 5 Neon services
+- `GET / POST /api/neon/verify` — Unified probe across Neon services and triage
 - `POST/GET/DELETE /api/test-tools/auth`, `GET /api/test-tools/state`, `POST /api/test-tools/simulate-webhook`, `PATCH /api/test-tools/providers/[id]`, `POST /api/test-tools/retry`, `POST /api/test-tools/reset` — Protected testing & recovery endpoints

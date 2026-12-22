@@ -9,7 +9,7 @@ const BASE_URL = process.env.VERIFY_BASE_URL ?? 'http://127.0.0.1:3100';
 async function main() {
   console.log(`=== Testing all 5 wired Neon services against ${BASE_URL} ===`);
 
-  // 1. Unified 5-service verify endpoint (Postgres, Functions, Object Storage, Realtime WS, AI Gateway)
+  // 1. Unified stack verify endpoint (Postgres, Functions, Object Storage, Realtime WS, Triage)
   const verifyRes = await fetch(`${BASE_URL}/api/neon/verify`, { method: 'POST' });
   assert.equal(verifyRes.status, 200, `Expected 200 from /api/neon/verify, got ${verifyRes.status}`);
   const verifyJson = await verifyRes.json();
@@ -24,6 +24,7 @@ async function main() {
   assert.equal(verifyJson.checks.objectStorage.presignedMatched, true);
   assert.equal(verifyJson.checks.realtime.ok, true, 'Neon Realtime WebSocket live check must pass');
   assert.ok(verifyJson.checks.realtime.rowCount >= 8);
+  assert.equal(verifyJson.checks.triage.ok, true, 'Service triage check must pass');
 
   // 2. End-to-end Object Storage attachment + Lead persistence + Presigned URL + Download + Cleanup
   const fileContent = `Prowider requirement spec uploaded at ${new Date().toISOString()}`;
@@ -89,29 +90,27 @@ async function main() {
     `3) /api/realtime/seal: PASS (providers=${sealJson.sealedProviders.queryFingerprint}, leads=${sealJson.sealedLeads.queryFingerprint})`
   );
 
-  // 4. AI Gateway live /v1/models discovery & triage behavior
-  const aiModelsRes = await fetch(`${BASE_URL}/api/ai/triage`);
-  assert.equal(aiModelsRes.status, 200);
-  const aiModelsJson = await aiModelsRes.json();
-  assert.equal(aiModelsJson.ok, true);
-  assert.ok(aiModelsJson.totalCount > 0, 'AI Gateway catalog must return models');
+  // 4. Smart triage & free fallback verification (returns 200 with zero paid credits)
+  const aiStatusRes = await fetch(`${BASE_URL}/api/ai/triage`);
+  assert.equal(aiStatusRes.status, 200);
+  const aiStatusJson = await aiStatusRes.json();
+  assert.equal(aiStatusJson.ok, true);
 
   const triageRes = await fetch(`${BASE_URL}/api/ai/triage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       city: 'Pune',
-      description: 'Need home shifting and packing assistance.',
+      description: 'Need corporate office relocation and storage.',
     }),
   });
   const triageJson = await triageRes.json();
   console.log(
-    `4) AI Gateway /api/ai/triage (${triageRes.status}): ${JSON.stringify(triageJson)}`
+    `4) Smart Triage /api/ai/triage (${triageRes.status}): ${JSON.stringify(triageJson)}`
   );
-  assert.ok(
-    triageRes.status === 200 || triageRes.status === 403,
-    `Expected 200 (credits loaded) or 403 (paid_plan_required), got ${triageRes.status}`
-  );
+  assert.equal(triageRes.status, 200, 'Triage must succeed cleanly with HTTP 200');
+  assert.equal(triageJson.ok, true);
+  assert.ok(['SERVICE_1', 'SERVICE_2', 'SERVICE_3'].includes(triageJson.suggestedService));
 }
 
 main().catch((err) => {

@@ -169,12 +169,12 @@ Manages customer requirement attachments stored in the private Neon Object Stora
 - **`DELETE /api/storage/attachments?key=<objectKey>`**: Deletes the specified object from `uploads`.
 
 ### `/api/ai/triage`
-Connects to Neon AI Gateway (`@neon/ai-sdk-provider` + Vercel AI SDK):
-- **`GET /api/ai/triage`**: Queries gateway `/v1/models` and returns `{ ok: true, baseUrl, totalCount, enabledCount, unavailableReason, recoveryUrl, models }`.
-- **`POST /api/ai/triage`**: Accepts `{ description, city?, modelId? }`. Returns `{ ok: true, modelId, suggestedService, summary }` when AI Gateway credits are enabled, or `403` (`paid_plan_required` with `recoveryUrl`) when org credits are not yet funded.
+Provides service-tier recommendation (`SERVICE_1`, `SERVICE_2`, or `SERVICE_3`) and summary for customer requirements. Automatically uses the zero-cost built-in rule classifier (`free-rule-classifier`) on free Neon plans without prepaid AI Gateway credits, or Neon AI Gateway (`neon-ai-gateway`) if funded:
+- **`GET /api/ai/triage`**: Returns `{ ok: true, mode, totalCount, enabledCount, models }`.
+- **`POST /api/ai/triage`**: Accepts `{ description, city?, modelId? }`. Always returns `200 OK` with `{ ok: true, mode, modelId, suggestedService, summary }`.
 
 ### `GET / POST /api/realtime/seal`
 Uses `@neon/realtime/server` (`createRealtime`, `rawSql`) to issue signed capability tokens (`{ ok: true, url, dbName, sealedProviders, sealedLeads }`) for live dashboard subscriptions.
 
 ### `GET / POST /api/neon/verify`
-Runs live diagnostics across all 5 Neon services (`postgres`, `functions`, `objectStorage`, `realtime`, `aiGateway`) and returns per-service health and metadata.
+Runs live diagnostics across the active free-tier Neon services (`postgres`, `functions`, `objectStorage`, `realtime`) plus `triage` and returns per-service health and metadata.

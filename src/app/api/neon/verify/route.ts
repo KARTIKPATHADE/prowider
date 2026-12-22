@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import type { LiveQuerySnapshot } from '@neon/realtime/client';
 import { connection, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { discoverGatewayModels, triageEnquiryWithAi } from '@/lib/neon-ai';
+import { triageEnquiryWithAi } from '@/lib/neon-ai';
 import { invokeNeonHelloFunction } from '@/lib/neon-functions';
 import {
   getNeonRealtimeServer,
@@ -131,35 +131,20 @@ async function runAllNeonChecks() {
     };
   }
 
-  // 5. Neon AI Gateway (/v1/models discovery + inference probe if credits enabled)
+  // 5. Smart Enquiry Triage (uses Neon AI Gateway if funded, else free built-in rule classifier)
   try {
-    const discovery = await discoverGatewayModels();
-    if (discovery.enabledCount > 0) {
-      const triage = await triageEnquiryWithAi({
-        city: 'Pune',
-        description: 'Need end-to-end relocation and packing for a 2BHK home.',
-      });
-      results.aiGateway = {
-        ok: triage.ok,
-        baseUrl: discovery.baseUrl,
-        totalModels: discovery.totalCount,
-        enabledModels: discovery.enabledCount,
-        inferenceResult: triage,
-      };
-    } else {
-      results.aiGateway = {
-        ok: false,
-        reachable: true,
-        baseUrl: discovery.baseUrl,
-        totalModels: discovery.totalCount,
-        enabledModels: discovery.enabledCount,
-        unavailableReason: discovery.unavailableReason,
-        recoveryUrl: discovery.recoveryUrl,
-        note: 'Gateway endpoint reachable and authenticated, but model inference requires prepaid AI Gateway credits on the Neon org.',
-      };
-    }
+    const triage = await triageEnquiryWithAi({
+      city: 'Pune',
+      description: 'Need home shifting and packing for a 2BHK residence.',
+    });
+    results.triage = {
+      ok: triage.ok,
+      mode: triage.mode,
+      modelId: triage.modelId,
+      suggestedService: triage.suggestedService,
+    };
   } catch (err) {
-    results.aiGateway = {
+    results.triage = {
       ok: false,
       error: err instanceof Error ? err.message : String(err),
     };

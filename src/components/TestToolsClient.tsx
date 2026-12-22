@@ -431,19 +431,18 @@ export function TestToolsClient() {
   }
 
   async function handleVerifyNeonStack() {
-    await runOperation('neon-verify', 'Verify Neon 5-Service Stack', async () => {
+    await runOperation('neon-verify', 'Verify Neon Free Stack & Triage', async () => {
       const res = await fetch('/api/neon/verify', { method: 'POST' });
       const json = await res.json();
       const checks = json.checks ?? {};
-      const passedCount = ['postgres', 'functions', 'objectStorage', 'realtime', 'aiGateway'].filter(
-        (k) => checks[k]?.ok
-      ).length;
+      const keys = ['postgres', 'functions', 'objectStorage', 'realtime', 'triage'];
+      const passedCount = keys.filter((k) => checks[k]?.ok).length;
       return {
-        ok: res.ok && passedCount >= 4,
-        summary: `Neon Stack Check: ${passedCount}/5 services executed full round-trip (${Object.entries(
+        ok: res.ok && passedCount === keys.length,
+        summary: `Stack Check: ${passedCount}/${keys.length} checks passed (${Object.entries(
           checks
         )
-          .map(([k, v]) => `${k}:${(v as { ok?: boolean })?.ok ? 'OK' : 'WARN'}`)
+          .map(([k, v]) => `${k}:${(v as { ok?: boolean })?.ok ? 'OK' : 'FAIL'}`)
           .join(', ')})`,
         details: json,
       };
@@ -544,7 +543,7 @@ export function TestToolsClient() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50"
           >
             <Zap className="h-3.5 w-3.5" />
-            Verify Neon 5 Services
+            Verify Neon Stack
           </button>
           <button
             type="button"

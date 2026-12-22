@@ -184,7 +184,11 @@ export function EnquiryFormClient() {
       if (json.suggestedService) {
         setServiceType(json.suggestedService);
       }
-      setAiNotice(`AI (${json.modelId}) suggested ${json.suggestedService}: ${json.summary}`);
+      const prefix =
+        json.mode === 'free-rule-classifier'
+          ? 'Smart Suggestion (Free Classifier)'
+          : `AI (${json.modelId})`;
+      setAiNotice(`${prefix} suggested ${json.suggestedService}: ${json.summary}`);
     } catch {
       setAiNotice('Unable to reach Neon AI Gateway.');
     } finally {
