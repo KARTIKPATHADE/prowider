@@ -3,15 +3,18 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from './ThemeProvider';
 
-interface BokehOrb {
+interface PrismShard {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  radius: number;
+  size: number;
+  angle: number;
+  spin: number;
   hue: number;
   phase: number;
-  orbitSpeed: number;
+  driftSpeed: number;
+  kind: 'diamond' | 'star';
 }
 
 interface TrailPoint {
@@ -19,26 +22,75 @@ interface TrailPoint {
   y: number;
   hue: number;
   alpha: number;
+  speed: number;
 }
 
-interface BurstParticle {
+interface SparkNeedle {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  size: number;
+  length: number;
+  width: number;
   hue: number;
   alpha: number;
 }
 
-interface RippleRing {
+interface PolygonPulse {
   x: number;
   y: number;
-  radius: number;
-  maxRadius: number;
+  size: number;
+  maxSize: number;
+  angle: number;
+  spin: number;
   hue: number;
   alpha: number;
   lineWidth: number;
+  points: number;
+}
+
+function drawDiamond(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  angle: number
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0, -ry);
+  ctx.lineTo(rx, 0);
+  ctx.lineTo(0, ry);
+  ctx.lineTo(-rx, 0);
+  ctx.closePath();
+  ctx.restore();
+}
+
+function drawFourPointStar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  outerRadius: number,
+  innerRadius: number,
+  angle: number
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const r = i % 2 === 0 ? outerRadius : innerRadius;
+    const a = (i * Math.PI) / 4;
+    const px = Math.cos(a) * r;
+    const py = Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.restore();
 }
 
 export function InteractiveBackground() {
@@ -47,8 +99,8 @@ export function InteractiveBackground() {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const spotlightRef = useRef<HTMLDivElement | null>(null);
-  const cursorRingRef = useRef<HTMLDivElement | null>(null);
-  const cursorDotRef = useRef<HTMLDivElement | null>(null);
+  const cursorFrameRef = useRef<HTMLDivElement | null>(null);
+  const cursorStarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     themeRef.current = theme;
@@ -73,29 +125,34 @@ export function InteractiveBackground() {
       lastY: height * 0.4,
       x: width * 0.5,
       y: height * 0.4,
-      ringX: width * 0.5,
-      ringY: height * 0.4,
-      hue: 190,
+      frameX: width * 0.5,
+      frameY: height * 0.4,
+      frameAngle: 45,
+      frameScale: 1,
+      hue: 195,
       active: false,
       hoveringInteractive: false,
     };
 
-    let orbs: BokehOrb[] = [];
+    let shards: PrismShard[] = [];
     const trail: TrailPoint[] = [];
-    const sparks: BurstParticle[] = [];
-    const rings: RippleRing[] = [];
+    const sparks: SparkNeedle[] = [];
+    const pulses: PolygonPulse[] = [];
 
-    function initOrbs() {
-      const count = prefersReducedMotion ? 16 : width < 768 ? 26 : 44;
-      orbs = Array.from({ length: count }, (_, idx) => ({
+    function initShards() {
+      const count = prefersReducedMotion ? 14 : width < 768 ? 24 : 42;
+      shards = Array.from({ length: count }, (_, idx) => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * (prefersReducedMotion ? 0.1 : 0.65),
-        vy: (Math.random() - 0.5) * (prefersReducedMotion ? 0.1 : 0.65),
-        radius: 2 + Math.random() * 4.5,
+        vx: (Math.random() - 0.5) * (prefersReducedMotion ? 0.08 : 0.55),
+        vy: (Math.random() - 0.5) * (prefersReducedMotion ? 0.08 : 0.55),
+        size: 3.5 + Math.random() * 5.5,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.018,
         hue: (idx * (360 / count)) % 360,
         phase: Math.random() * Math.PI * 2,
-        orbitSpeed: 0.6 + Math.random() * 1.1,
+        driftSpeed: 0.55 + Math.random() * 1.1,
+        kind: idx % 3 === 0 ? 'star' : 'diamond',
       }));
     }
 
@@ -109,8 +166,8 @@ export function InteractiveBackground() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (orbs.length === 0) {
-        initOrbs();
+      if (shards.length === 0) {
+        initShards();
       }
     }
 
@@ -119,7 +176,7 @@ export function InteractiveBackground() {
     function handlePointerMove(e: PointerEvent) {
       const dx = e.clientX - pointer.lastX;
       const dy = e.clientY - pointer.lastY;
-      const speed = Math.min(Math.hypot(dx, dy), 50);
+      const speed = Math.min(Math.hypot(dx, dy), 52);
       pointer.lastX = e.clientX;
       pointer.lastY = e.clientY;
       pointer.targetX = e.clientX;
@@ -130,30 +187,33 @@ export function InteractiveBackground() {
         Boolean(e.target.closest('a, button, input, select, textarea, label'));
 
       if (!prefersReducedMotion && pointer.active) {
-        pointer.hue = (pointer.hue + Math.max(1.5, speed * 0.45)) % 360;
+        pointer.hue = (pointer.hue + Math.max(1.8, speed * 0.55)) % 360;
         trail.push({
           x: e.clientX,
           y: e.clientY,
           hue: pointer.hue,
-          alpha: 0.9,
+          alpha: 0.92,
+          speed,
         });
-        if (trail.length > 34) {
+        if (trail.length > 36) {
           trail.shift();
         }
 
-        if (speed > 3 && sparks.length < 75) {
-          const emitCount = speed > 16 ? 2 : 1;
+        // Directional rainbow needle sparks flying off the cursor ribbon
+        if (speed > 3.5 && sparks.length < 75) {
+          const emitCount = speed > 18 ? 2 : 1;
           for (let i = 0; i < emitCount; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const boost = 0.6 + Math.random() * 1.4;
+            const spreadAngle = Math.atan2(dy, dx) + Math.PI + (Math.random() - 0.5) * 1.4;
+            const boost = 1.1 + Math.random() * 1.8;
             sparks.push({
               x: e.clientX + (Math.random() - 0.5) * 6,
               y: e.clientY + (Math.random() - 0.5) * 6,
-              vx: Math.cos(angle) * boost - dx * 0.06,
-              vy: Math.sin(angle) * boost - dy * 0.06,
-              size: 1.5 + Math.random() * 2.4,
-              hue: (pointer.hue + Math.random() * 75) % 360,
-              alpha: 0.9,
+              vx: Math.cos(spreadAngle) * boost,
+              vy: Math.sin(spreadAngle) * boost,
+              length: 6 + Math.random() * 9,
+              width: 1.4 + Math.random() * 1.3,
+              hue: (pointer.hue + Math.random() * 85) % 360,
+              alpha: 0.92,
             });
           }
         }
@@ -166,28 +226,33 @@ export function InteractiveBackground() {
       if (prefersReducedMotion) return;
 
       const baseHue = pointer.hue;
-      // Multi-hue concentric shockwaves
+      // Nested rotating 4-point star & diamond shockwaves (zero circles)
       for (let i = 0; i < 3; i++) {
-        rings.push({
+        pulses.push({
           x: e.clientX,
           y: e.clientY,
-          radius: 6 + i * 5,
-          maxRadius: 110 + i * 32,
-          hue: (baseHue + i * 55) % 360,
-          alpha: 0.72 - i * 0.14,
-          lineWidth: 2 - i * 0.35,
+          size: 10 + i * 7,
+          maxSize: 105 + i * 30,
+          angle: i * (Math.PI / 4),
+          spin: (i % 2 === 0 ? 1 : -1) * (0.018 + i * 0.006),
+          hue: (baseHue + i * 65) % 360,
+          alpha: 0.78 - i * 0.14,
+          lineWidth: 2 - i * 0.3,
+          points: i === 1 ? 8 : 4,
         });
       }
-      // Rainbow firework micro-sparks on click
+
+      // Prismatic shard burst on click
       for (let i = 0; i < 14 && sparks.length < 95; i++) {
-        const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.25;
-        const speed = 1.8 + Math.random() * 2.8;
+        const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.2;
+        const speed = 2.2 + Math.random() * 3.1;
         sparks.push({
           x: e.clientX,
           y: e.clientY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 2 + Math.random() * 2.2,
+          length: 8 + Math.random() * 9,
+          width: 1.6 + Math.random() * 1.4,
           hue: (baseHue + i * 26) % 360,
           alpha: 0.95,
         });
@@ -210,64 +275,81 @@ export function InteractiveBackground() {
       if (!ctx) return;
       const isDark = themeRef.current === 'dark';
       const t = now * 0.0012;
-      const sat = isDark ? 92 : 82;
-      const orbLight = isDark ? 64 : 47;
+      const sat = isDark ? 92 : 84;
+      const prismLight = isDark ? 65 : 46;
       const waveLight = isDark ? 62 : 48;
 
       if (!prefersReducedMotion) {
-        pointer.hue = (pointer.hue + 0.35) % 360;
+        pointer.hue = (pointer.hue + 0.45) % 360;
       }
 
       pointer.x += (pointer.targetX - pointer.x) * 0.16;
       pointer.y += (pointer.targetY - pointer.y) * 0.16;
-      pointer.ringX += (pointer.targetX - pointer.ringX) * 0.24;
-      pointer.ringY += (pointer.targetY - pointer.ringY) * 0.24;
+      pointer.frameX += (pointer.targetX - pointer.frameX) * 0.24;
+      pointer.frameY += (pointer.targetY - pointer.frameY) * 0.24;
+
+      // Smooth angle transition: square [ ] lock on interactive hover, rotating diamond prism otherwise
+      const targetAngle = pointer.hoveringInteractive ? 0 : (t * 24) % 360;
+      const angleDiff = ((((targetAngle - pointer.frameAngle) % 360) + 540) % 360) - 180;
+      pointer.frameAngle =
+        (pointer.frameAngle + angleDiff * (pointer.hoveringInteractive ? 0.2 : 0.08) + 360) % 360;
+      pointer.frameScale += ((pointer.hoveringInteractive ? 1.32 : 1) - pointer.frameScale) * 0.2;
 
       if (spotlightRef.current) {
         const h1 = pointer.hue;
-        const h2 = (pointer.hue + 75) % 360;
-        const h3 = (pointer.hue + 165) % 360;
-        spotlightRef.current.style.opacity = pointer.active ? '1' : '0.6';
+        const h2 = (pointer.hue + 85) % 360;
+        const h3 = (pointer.hue + 175) % 360;
+        const px = `${pointer.x.toFixed(1)}px`;
+        const py = `${pointer.y.toFixed(1)}px`;
+        spotlightRef.current.style.opacity = pointer.active ? '1' : '0.55';
+        // Crossed elliptical aurora light beams (no circular spotlight)
         spotlightRef.current.style.background = isDark
-          ? `radial-gradient(620px circle at ${pointer.x.toFixed(1)}px ${pointer.y.toFixed(1)}px, hsla(${h1.toFixed(0)}, 92%, 62%, 0.18), hsla(${h2.toFixed(0)}, 90%, 60%, 0.1) 36%, hsla(${h3.toFixed(0)}, 88%, 62%, 0.06) 64%, transparent 80%)`
-          : `radial-gradient(620px circle at ${pointer.x.toFixed(1)}px ${pointer.y.toFixed(1)}px, hsla(${h1.toFixed(0)}, 85%, 52%, 0.16), hsla(${h2.toFixed(0)}, 82%, 48%, 0.1) 36%, hsla(${h3.toFixed(0)}, 80%, 52%, 0.06) 64%, transparent 80%)`;
+          ? [
+              `radial-gradient(840px 180px at ${px} ${py}, hsla(${h1.toFixed(0)}, 92%, 62%, 0.16), hsla(${h2.toFixed(0)}, 90%, 60%, 0.08) 45%, transparent 78%)`,
+              `radial-gradient(200px 580px at ${px} ${py}, hsla(${h3.toFixed(0)}, 90%, 62%, 0.14), transparent 76%)`,
+            ].join(', ')
+          : [
+              `radial-gradient(840px 180px at ${px} ${py}, hsla(${h1.toFixed(0)}, 85%, 52%, 0.15), hsla(${h2.toFixed(0)}, 82%, 48%, 0.08) 45%, transparent 78%)`,
+              `radial-gradient(200px 580px at ${px} ${py}, hsla(${h3.toFixed(0)}, 84%, 50%, 0.12), transparent 76%)`,
+            ].join(', ');
       }
 
-      if (cursorRingRef.current) {
+      if (cursorFrameRef.current) {
         if (pointer.active && !prefersReducedMotion) {
-          const scale = pointer.hoveringInteractive ? 1.55 : 1;
-          cursorRingRef.current.style.opacity = '1';
-          cursorRingRef.current.style.transform = `translate3d(${pointer.ringX.toFixed(1)}px, ${pointer.ringY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale})`;
+          cursorFrameRef.current.style.opacity = '1';
+          cursorFrameRef.current.style.transform = `translate3d(${pointer.frameX.toFixed(1)}px, ${pointer.frameY.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${pointer.frameAngle.toFixed(1)}deg) scale(${pointer.frameScale.toFixed(3)})`;
+          cursorFrameRef.current.style.filter = `hue-rotate(${pointer.hue.toFixed(0)}deg)`;
         } else {
-          cursorRingRef.current.style.opacity = '0';
+          cursorFrameRef.current.style.opacity = '0';
         }
       }
 
-      if (cursorDotRef.current) {
+      if (cursorStarRef.current) {
         if (pointer.active && !prefersReducedMotion) {
-          cursorDotRef.current.style.opacity = '1';
-          cursorDotRef.current.style.backgroundColor = `hsl(${pointer.hue.toFixed(0)}, ${sat}%, ${isDark ? 70 : 48}%)`;
-          cursorDotRef.current.style.boxShadow = `0 0 14px hsl(${pointer.hue.toFixed(0)}, 95%, 60%)`;
-          cursorDotRef.current.style.transform = `translate3d(${pointer.targetX.toFixed(1)}px, ${pointer.targetY.toFixed(1)}px, 0) translate(-50%, -50%)`;
+          const starSpin = pointer.hoveringInteractive ? 45 : -(t * 36) % 360;
+          cursorStarRef.current.style.opacity = '1';
+          cursorStarRef.current.style.color = `hsl(${pointer.hue.toFixed(0)}, ${sat}%, ${isDark ? 72 : 46}%)`;
+          cursorStarRef.current.style.filter = `drop-shadow(0 0 8px hsla(${pointer.hue.toFixed(0)}, 95%, 58%, 0.85))`;
+          cursorStarRef.current.style.transform = `translate3d(${pointer.targetX.toFixed(1)}px, ${pointer.targetY.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${starSpin.toFixed(1)}deg)`;
         } else {
-          cursorDotRef.current.style.opacity = '0';
+          cursorStarRef.current.style.opacity = '0';
         }
       }
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Flowing full-spectrum sine aurora waves reacting to cursor vertical position
+      // 1. Flowing full-spectrum sine aurora ribbons reacting magnetically to cursor
       const waveCount = 5;
       const stepX = width < 768 ? 28 : 22;
       for (let w = 0; w < waveCount; w++) {
-        const baseY = height * (0.18 + w * 0.16);
+        const baseY = height * (0.16 + w * 0.165);
         const hueShift = (t * 28 + w * 62) % 360;
         const grad = ctx.createLinearGradient(0, 0, width, 0);
-        grad.addColorStop(0, `hsla(${hueShift}, ${sat}%, ${waveLight}%, ${isDark ? 0.22 : 0.18})`);
-        grad.addColorStop(0.25, `hsla(${(hueShift + 70) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.28 : 0.22})`);
-        grad.addColorStop(0.5, `hsla(${(hueShift + 145) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.3 : 0.24})`);
-        grad.addColorStop(0.75, `hsla(${(hueShift + 220) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.26 : 0.2})`);
-        grad.addColorStop(1, `hsla(${(hueShift + 295) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.2 : 0.16})`);
+        grad.addColorStop(0, `hsla(${hueShift}, ${sat}%, ${waveLight}%, ${isDark ? 0.24 : 0.18})`);
+        grad.addColorStop(0.25, `hsla(${(hueShift + 72) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.3 : 0.24})`);
+        grad.addColorStop(0.5, `hsla(${(hueShift + 148) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.32 : 0.25})`);
+        grad.addColorStop(0.75, `hsla(${(hueShift + 224) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.28 : 0.21})`);
+        grad.addColorStop(1, `hsla(${(hueShift + 300) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.22 : 0.17})`);
 
         ctx.beginPath();
         for (let x = -stepX; x <= width + stepX; x += stepX) {
@@ -277,7 +359,7 @@ export function InteractiveBackground() {
             const dy = baseY - pointer.y;
             const dist = Math.hypot(dx, dy);
             if (dist < 260) {
-              mouseBend = (1 - dist / 260) * Math.sin((dx / 260) * Math.PI) * 38;
+              mouseBend = (1 - dist / 260) * Math.sin((dx / 260) * Math.PI) * 40;
             }
           }
           const y =
@@ -293,60 +375,89 @@ export function InteractiveBackground() {
         ctx.stroke();
       }
 
-      // 2. Full-spectrum bokeh orbs drifting and swirling gently toward cursor
-      for (let i = 0; i < orbs.length; i++) {
-        const orb = orbs[i]!;
+      // 2. Faceted prism diamonds & 4-point stars + geometric rainbow constellation web
+      for (let i = 0; i < shards.length; i++) {
+        const s = shards[i]!;
         if (!prefersReducedMotion) {
-          orb.hue = (orb.hue + 0.25) % 360;
-          orb.x += orb.vx + Math.cos(t * orb.orbitSpeed + orb.phase) * 0.22;
-          orb.y += orb.vy + Math.sin(t * orb.orbitSpeed + orb.phase) * 0.22;
+          s.hue = (s.hue + 0.25) % 360;
+          s.angle += s.spin;
+          s.x += s.vx + Math.cos(t * s.driftSpeed + s.phase) * 0.22;
+          s.y += s.vy + Math.sin(t * s.driftSpeed + s.phase) * 0.22;
 
-          if (orb.x < -30) orb.x = width + 30;
-          else if (orb.x > width + 30) orb.x = -30;
-          if (orb.y < -30) orb.y = height + 30;
-          else if (orb.y > height + 30) orb.y = -30;
+          if (s.x < -30) s.x = width + 30;
+          else if (s.x > width + 30) s.x = -30;
+          if (s.y < -30) s.y = height + 30;
+          else if (s.y > height + 30) s.y = -30;
 
           if (pointer.active) {
-            const dx = pointer.x - orb.x;
-            const dy = pointer.y - orb.y;
+            const dx = pointer.x - s.x;
+            const dy = pointer.y - s.y;
             const dist = Math.hypot(dx, dy);
-            if (dist > 36 && dist < 210) {
-              const force = (1 - dist / 210) * 0.52;
-              orb.x += (dx / dist) * force - (dy / dist) * 0.22;
-              orb.y += (dy / dist) * force + (dx / dist) * 0.22;
+            if (dist > 34 && dist < 215) {
+              const pull = (1 - dist / 215) * 0.45;
+              s.x += (dx / dist) * pull - (dy / dist) * 0.18;
+              s.y += (dy / dist) * pull + (dx / dist) * 0.18;
             }
           }
         }
 
-        const r = orb.radius * (0.85 + 0.25 * Math.sin(t * 2 + orb.phase));
-        const glow = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, r * 3.4);
-        glow.addColorStop(0, `hsla(${orb.hue.toFixed(0)}, ${sat}%, ${orbLight}%, ${isDark ? 0.72 : 0.58})`);
-        glow.addColorStop(0.45, `hsla(${(orb.hue + 35) % 360}, ${sat}%, ${orbLight}%, ${isDark ? 0.24 : 0.18})`);
-        glow.addColorStop(1, 'transparent');
+        const pulseScale = 0.88 + 0.22 * Math.sin(t * 2 + s.phase);
+        const radius = s.size * pulseScale;
 
-        ctx.beginPath();
-        ctx.arc(orb.x, orb.y, r * 3.4, 0, Math.PI * 2);
-        ctx.fillStyle = glow;
+        if (s.kind === 'star') {
+          drawFourPointStar(ctx, s.x, s.y, radius * 1.4, radius * 0.38, s.angle);
+        } else {
+          drawDiamond(ctx, s.x, s.y, radius * 0.78, radius * 1.35, s.angle);
+        }
+        ctx.fillStyle = `hsla(${s.hue.toFixed(0)}, ${sat}%, ${prismLight}%, ${isDark ? 0.58 : 0.46})`;
         ctx.fill();
+        ctx.strokeStyle = `hsla(${(s.hue + 40) % 360}, ${sat}%, ${isDark ? 78 : 38}%, ${isDark ? 0.5 : 0.38})`;
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
 
+        // Connect cursor to nearby shards & shards to each other for a geometric lattice
         if (pointer.active) {
-          const dx = pointer.x - orb.x;
-          const dy = pointer.y - orb.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 175) {
+          const dx = pointer.x - s.x;
+          const dy = pointer.y - s.y;
+          const distToPointer = Math.hypot(dx, dy);
+          if (distToPointer < 195) {
+            const lineGrad = ctx.createLinearGradient(s.x, s.y, pointer.x, pointer.y);
+            lineGrad.addColorStop(
+              0,
+              `hsla(${s.hue.toFixed(0)}, ${sat}%, ${prismLight}%, ${(1 - distToPointer / 195) * (isDark ? 0.55 : 0.42)})`
+            );
+            lineGrad.addColorStop(
+              1,
+              `hsla(${pointer.hue.toFixed(0)}, ${sat}%, ${prismLight}%, ${(1 - distToPointer / 195) * (isDark ? 0.35 : 0.28)})`
+            );
             ctx.beginPath();
-            ctx.moveTo(orb.x, orb.y);
+            ctx.moveTo(s.x, s.y);
             ctx.lineTo(pointer.x, pointer.y);
-            ctx.strokeStyle = `hsla(${orb.hue.toFixed(0)}, ${sat}%, ${orbLight}%, ${(1 - dist / 175) * (isDark ? 0.42 : 0.32)})`;
-            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = lineGrad;
+            ctx.lineWidth = 1.15;
             ctx.stroke();
+
+            for (let j = i + 1; j < shards.length; j++) {
+              const other = shards[j]!;
+              const sdx = other.x - s.x;
+              const sdy = other.y - s.y;
+              const sDist = Math.hypot(sdx, sdy);
+              if (sDist < 125) {
+                ctx.beginPath();
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(other.x, other.y);
+                ctx.strokeStyle = `hsla(${((s.hue + other.hue) * 0.5).toFixed(0)}, ${sat}%, ${prismLight}%, ${(1 - sDist / 125) * (isDark ? 0.28 : 0.22)})`;
+                ctx.lineWidth = 0.85;
+                ctx.stroke();
+              }
+            }
           }
         }
       }
 
-      // 3. Smooth rainbow ribbon trail following cursor movement
+      // 3. Tapered dual-layer rainbow aurora ribbon trail following the cursor
       for (let i = trail.length - 1; i >= 0; i--) {
-        trail[i]!.alpha *= 0.91;
+        trail[i]!.alpha *= 0.9;
         if (trail[i]!.alpha < 0.03) {
           trail.splice(i, 1);
         }
@@ -356,48 +467,61 @@ export function InteractiveBackground() {
           const prev = trail[i - 1]!;
           const curr = trail[i]!;
           const progress = i / trail.length;
+
+          // Outer spectral aurora ribbon
           ctx.beginPath();
           ctx.moveTo(prev.x, prev.y);
           ctx.lineTo(curr.x, curr.y);
-          ctx.strokeStyle = `hsla(${curr.hue.toFixed(0)}, ${sat}%, ${orbLight}%, ${curr.alpha * progress * (isDark ? 0.85 : 0.72)})`;
-          ctx.lineWidth = 1.5 + progress * 4.5;
-          ctx.lineCap = 'round';
+          ctx.strokeStyle = `hsla(${curr.hue.toFixed(0)}, ${sat}%, ${prismLight}%, ${curr.alpha * progress * (isDark ? 0.45 : 0.36)})`;
+          ctx.lineWidth = 3 + progress * 9;
+          ctx.lineCap = 'butt';
+          ctx.stroke();
+
+          // Sharp core prism filament
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(curr.x, curr.y);
+          ctx.strokeStyle = `hsla(${(curr.hue + 24) % 360}, 95%, ${isDark ? 76 : 44}%, ${curr.alpha * progress * (isDark ? 0.92 : 0.8)})`;
+          ctx.lineWidth = 0.8 + progress * 2.2;
           ctx.stroke();
         }
       }
 
-      // 4. Prismatic sparks from cursor motion & clicks
+      // 4. Angled prismatic needle glints (zero circles)
       for (let i = sparks.length - 1; i >= 0; i--) {
         const sp = sparks[i]!;
         sp.x += sp.vx;
         sp.y += sp.vy;
-        sp.vx *= 0.97;
-        sp.vy *= 0.97;
-        sp.alpha *= 0.93;
-        sp.size *= 0.98;
+        sp.vx *= 0.96;
+        sp.vy *= 0.96;
+        sp.alpha *= 0.92;
         if (sp.alpha <= 0.03) {
           sparks.splice(i, 1);
           continue;
         }
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${sp.hue.toFixed(0)}, ${sat}%, ${orbLight}%, ${sp.alpha})`;
+        const angle = Math.atan2(sp.vy, sp.vx);
+        drawDiamond(ctx, sp.x, sp.y, sp.width, sp.length * 0.5, angle + Math.PI / 2);
+        ctx.fillStyle = `hsla(${sp.hue.toFixed(0)}, ${sat}%, ${prismLight}%, ${sp.alpha})`;
         ctx.fill();
       }
 
-      // 5. Multi-hue shockwave ripple rings on click
-      for (let i = rings.length - 1; i >= 0; i--) {
-        const rg = rings[i]!;
-        rg.radius += 3.8;
-        rg.alpha *= 0.93;
-        if (rg.alpha <= 0.02 || rg.radius >= rg.maxRadius) {
-          rings.splice(i, 1);
+      // 5. Expanding rotating star/diamond click pulses (zero circles)
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const p = pulses[i]!;
+        p.size += 3.6;
+        p.angle += p.spin;
+        p.alpha *= 0.925;
+        if (p.alpha <= 0.02 || p.size >= p.maxSize) {
+          pulses.splice(i, 1);
           continue;
         }
-        ctx.beginPath();
-        ctx.arc(rg.x, rg.y, rg.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `hsla(${rg.hue.toFixed(0)}, ${sat}%, ${orbLight}%, ${rg.alpha})`;
-        ctx.lineWidth = rg.lineWidth;
+        if (p.points === 8) {
+          drawFourPointStar(ctx, p.x, p.y, p.size, p.size * 0.52, p.angle);
+        } else {
+          drawDiamond(ctx, p.x, p.y, p.size, p.size, p.angle);
+        }
+        ctx.strokeStyle = `hsla(${p.hue.toFixed(0)}, ${sat}%, ${prismLight}%, ${p.alpha})`;
+        ctx.lineWidth = p.lineWidth;
         ctx.stroke();
       }
 
@@ -426,44 +550,71 @@ export function InteractiveBackground() {
         {/* Full-spectrum multi-color morphing aurora wash */}
         <div className="prism-blob-a absolute -top-36 -left-24 h-[34rem] w-[34rem] bg-gradient-to-br from-rose-400/25 via-amber-300/22 to-cyan-400/22 blur-[125px] dark:from-rose-500/22 dark:via-amber-400/18 dark:to-cyan-500/22" />
         <div className="prism-blob-b absolute top-1/4 -right-24 h-[33rem] w-[33rem] bg-gradient-to-bl from-fuchsia-400/22 via-indigo-400/22 to-emerald-400/20 blur-[130px] dark:from-fuchsia-500/22 dark:via-violet-600/24 dark:to-teal-400/18" />
-        <div className="prism-blob-c absolute -bottom-32 left-1/3 h-[31rem] w-[31rem] rounded-full bg-gradient-to-tr from-emerald-400/22 via-sky-400/22 to-pink-400/20 blur-[125px] dark:from-emerald-500/20 dark:via-sky-500/20 dark:to-pink-500/20" />
+        <div className="prism-blob-c absolute -bottom-32 left-1/3 h-[31rem] w-[31rem] bg-gradient-to-tr from-emerald-400/22 via-sky-400/22 to-pink-400/20 blur-[125px] dark:from-emerald-500/20 dark:via-sky-500/20 dark:to-pink-500/20" />
 
         {/* Sweeping rainbow ribbon */}
         <div
-          className="prism-sweep absolute top-1/4 -left-1/4 h-52 w-[150%] rounded-full blur-[85px]"
+          className="prism-sweep absolute top-1/4 -left-1/4 h-52 w-[150%] blur-[85px]"
           style={{
             background:
               'linear-gradient(90deg, rgba(244,63,94,0.15), rgba(245,158,11,0.15), rgba(16,185,129,0.15), rgba(6,182,212,0.15), rgba(139,92,246,0.16), rgba(236,72,153,0.15))',
           }}
         />
 
-        {/* Drifting prismatic dot + coordinate mesh */}
-        <div className={`absolute inset-0 ${isDark ? 'prism-grid-dark opacity-40' : 'prism-grid-light opacity-55'}`} />
+        {/* Crisp prismatic coordinate + diagonal mesh */}
+        <div
+          className={`absolute inset-0 ${isDark ? 'prism-grid-dark opacity-45' : 'prism-grid-light opacity-55'}`}
+        />
 
-        {/* Flowing rainbow waves, spectrum bokeh, comet ribbon & shockwaves */}
+        {/* Flowing rainbow waves, prism shards, constellation web, comet ribbon & star pulses */}
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
-        {/* Live hue-cycling cursor spotlight */}
+        {/* Crossed elliptical aurora cursor beam (zero circular spotlight) */}
         <div ref={spotlightRef} className="absolute inset-0 transition-opacity duration-300" />
       </div>
 
-      {/* Prismatic spinning cursor halo + live color dot */}
+      {/* Geometric 4-corner prismatic bracket reticle + 4-point star glint (zero circles) */}
       <div
-        ref={cursorRingRef}
+        ref={cursorFrameRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-50 hidden h-10 w-10 items-center justify-center rounded-full p-[1.5px] transition-opacity duration-200 md:flex"
+        className="pointer-events-none fixed top-0 left-0 z-50 hidden h-11 w-11 items-center justify-center transition-opacity duration-200 md:flex"
         style={{ opacity: 0 }}
       >
-        <div className="prism-ring-spin flex h-full w-full items-center justify-center rounded-full p-[2px] shadow-[0_0_24px_rgba(168,85,247,0.35)]">
-          <div className="h-full w-full rounded-full bg-white/75 backdrop-blur-xs dark:bg-[#050816]/75" />
-        </div>
+        <svg viewBox="0 0 44 44" className="h-full w-full overflow-visible">
+          <defs>
+            <linearGradient id="prowiderPrismStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#f43f5e" />
+              <stop offset="22%" stopColor="#f59e0b" />
+              <stop offset="45%" stopColor="#10b981" />
+              <stop offset="68%" stopColor="#06b6d4" />
+              <stop offset="85%" stopColor="#6366f1" />
+              <stop offset="100%" stopColor="#ec4899" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M4 13 L4 4 L13 4 M31 4 L40 4 L40 13 M40 31 L40 40 L31 40 M13 40 L4 40 L4 31"
+            fill="none"
+            stroke="url(#prowiderPrismStroke)"
+            strokeWidth="2.2"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </svg>
       </div>
+
       <div
-        ref={cursorDotRef}
+        ref={cursorStarRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-50 hidden h-2.5 w-2.5 rounded-full transition-opacity duration-200 md:block"
+        className="pointer-events-none fixed top-0 left-0 z-50 hidden h-4 w-4 transition-opacity duration-200 md:block"
         style={{ opacity: 0 }}
-      />
+      >
+        <svg viewBox="0 0 24 24" className="h-full w-full">
+          <path
+            d="M12 1 L14.7 9.3 L23 12 L14.7 14.7 L12 23 L9.3 14.7 L1 12 L9.3 9.3 Z"
+            fill="currentColor"
+          />
+        </svg>
+      </div>
     </>
   );
 }
