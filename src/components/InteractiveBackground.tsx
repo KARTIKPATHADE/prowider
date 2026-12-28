@@ -277,7 +277,6 @@ export function InteractiveBackground() {
       const t = now * 0.0012;
       const sat = isDark ? 92 : 84;
       const prismLight = isDark ? 65 : 46;
-      const waveLight = isDark ? 62 : 48;
 
       if (!prefersReducedMotion) {
         pointer.hue = (pointer.hue + 0.45) % 360;
@@ -338,44 +337,7 @@ export function InteractiveBackground() {
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Flowing full-spectrum sine aurora ribbons reacting magnetically to cursor
-      const waveCount = 5;
-      const stepX = width < 768 ? 28 : 22;
-      for (let w = 0; w < waveCount; w++) {
-        const baseY = height * (0.16 + w * 0.165);
-        const hueShift = (t * 28 + w * 62) % 360;
-        const grad = ctx.createLinearGradient(0, 0, width, 0);
-        grad.addColorStop(0, `hsla(${hueShift}, ${sat}%, ${waveLight}%, ${isDark ? 0.24 : 0.18})`);
-        grad.addColorStop(0.25, `hsla(${(hueShift + 72) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.3 : 0.24})`);
-        grad.addColorStop(0.5, `hsla(${(hueShift + 148) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.32 : 0.25})`);
-        grad.addColorStop(0.75, `hsla(${(hueShift + 224) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.28 : 0.21})`);
-        grad.addColorStop(1, `hsla(${(hueShift + 300) % 360}, ${sat}%, ${waveLight}%, ${isDark ? 0.22 : 0.17})`);
-
-        ctx.beginPath();
-        for (let x = -stepX; x <= width + stepX; x += stepX) {
-          let mouseBend = 0;
-          if (pointer.active) {
-            const dx = x - pointer.x;
-            const dy = baseY - pointer.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 260) {
-              mouseBend = (1 - dist / 260) * Math.sin((dx / 260) * Math.PI) * 40;
-            }
-          }
-          const y =
-            baseY +
-            Math.sin(x * 0.0042 + t * (0.9 + w * 0.16) + w * 1.3) * (24 + w * 4) +
-            Math.cos(x * 0.0021 - t * 0.7 + w) * 14 +
-            mouseBend;
-          if (x === -stepX) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2.2 + (w % 2) * 0.8;
-        ctx.stroke();
-      }
-
-      // 2. Faceted prism diamonds & 4-point stars + geometric rainbow constellation web
+      // 1. Faceted prism diamonds & 4-point stars + geometric rainbow constellation web
       for (let i = 0; i < shards.length; i++) {
         const s = shards[i]!;
         if (!prefersReducedMotion) {
@@ -566,7 +528,7 @@ export function InteractiveBackground() {
           className={`absolute inset-0 ${isDark ? 'prism-grid-dark opacity-45' : 'prism-grid-light opacity-55'}`}
         />
 
-        {/* Flowing rainbow waves, prism shards, constellation web, comet ribbon & star pulses */}
+        {/* Prism shards, constellation web, comet ribbon & star pulses */}
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
         {/* Crossed elliptical aurora cursor beam (zero circular spotlight) */}
