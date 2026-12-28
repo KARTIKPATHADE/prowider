@@ -22,58 +22,53 @@ body {
     color 300ms ease;
 }
 
-@keyframes auroraFloatA {
+@keyframes prismMorphA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    border-radius: 42% 58% 62% 38% / 44% 40% 60% 56%;
+  }
+  50% {
+    transform: translate3d(90px, 55px, 0) scale(1.15) rotate(28deg);
+    border-radius: 58% 42% 40% 60% / 56% 62% 38% 44%;
+  }
+}
+
+@keyframes prismMorphB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    border-radius: 55% 45% 38% 62% / 48% 58% 42% 52%;
+  }
+  50% {
+    transform: translate3d(-85px, 65px, 0) scale(1.14) rotate(-25deg);
+    border-radius: 38% 62% 56% 44% / 60% 38% 62% 40%;
+  }
+}
+
+@keyframes prismMorphC {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
   50% {
-    transform: translate3d(85px, 50px, 0) scale(1.14) rotate(8deg);
+    transform: translate3d(65px, -60px, 0) scale(1.12) rotate(20deg);
   }
 }
 
-@keyframes auroraFloatB {
+@keyframes prismSweep {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(-75px, 60px, 0) scale(1.12) rotate(-10deg);
-  }
-}
-
-@keyframes auroraFloatC {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(60px, -55px, 0) scale(1.1);
-  }
-}
-
-@keyframes auroraBeamSweep {
-  0%,
-  100% {
-    transform: translate3d(-12%, -6%, 0) rotate(-18deg) scaleY(1);
+    transform: translate3d(-14%, -8%, 0) rotate(-16deg) scaleY(1);
     opacity: 0.45;
   }
   50% {
-    transform: translate3d(12%, 8%, 0) rotate(-14deg) scaleY(1.15);
-    opacity: 0.78;
+    transform: translate3d(14%, 10%, 0) rotate(-10deg) scaleY(1.2);
+    opacity: 0.8;
   }
 }
 
-@keyframes gridDrift {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 48px 48px;
-  }
-}
-
-@keyframes cursorSpin {
+@keyframes prismSpin {
   0% {
     transform: rotate(0deg);
   }
@@ -82,42 +77,63 @@ body {
   }
 }
 
-.aurora-blob-a {
-  animation: auroraFloatA 16s ease-in-out infinite;
+@keyframes gridDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 56px 56px;
+  }
 }
 
-.aurora-blob-b {
-  animation: auroraFloatB 20s ease-in-out infinite;
+.prism-blob-a {
+  animation: prismMorphA 16s ease-in-out infinite;
 }
 
-.aurora-blob-c {
-  animation: auroraFloatC 18s ease-in-out infinite;
+.prism-blob-b {
+  animation: prismMorphB 20s ease-in-out infinite;
 }
 
-.aurora-beam {
-  animation: auroraBeamSweep 14s ease-in-out infinite;
+.prism-blob-c {
+  animation: prismMorphC 18s ease-in-out infinite;
 }
 
-.cyber-grid-light {
+.prism-sweep {
+  animation: prismSweep 14s ease-in-out infinite;
+}
+
+.prism-ring-spin {
+  background: conic-gradient(
+    from 0deg,
+    #f43f5e,
+    #f59e0b,
+    #10b981,
+    #06b6d4,
+    #6366f1,
+    #d946ef,
+    #f43f5e
+  );
+  animation: prismSpin 4.5s linear infinite;
+}
+
+.prism-grid-light {
   background-image:
-    linear-gradient(to right, rgba(2, 132, 199, 0.085) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(13, 148, 136, 0.085) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 88% 78% at 50% 45%, #000 38%, transparent 100%);
-  animation: gridDrift 16s linear infinite;
+    radial-gradient(circle at 1px 1px, rgba(99, 102, 241, 0.22) 1.2px, transparent 0),
+    linear-gradient(to right, rgba(6, 182, 212, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 72, 153, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, #000 40%, transparent 100%);
+  animation: gridDrift 18s linear infinite;
 }
 
-.cyber-grid-dark {
+.prism-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(52, 211, 153, 0.08) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 88% 78% at 50% 45%, #000 38%, transparent 100%);
-  animation: gridDrift 16s linear infinite;
-}
-
-.cursor-reticle-spin {
-  animation: cursorSpin 8s linear infinite;
+    radial-gradient(circle at 1px 1px, rgba(168, 85, 247, 0.28) 1.2px, transparent 0),
+    linear-gradient(to right, rgba(34, 211, 238, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 63, 94, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, #000 40%, transparent 100%);
+  animation: gridDrift 18s linear infinite;
 }
 
 .glass-panel {
@@ -133,21 +149,21 @@ body {
 }
 
 .title-gradient {
-  @apply bg-gradient-to-r from-slate-900 via-cyan-700 to-emerald-700 bg-clip-text font-bold tracking-tight text-transparent dark:from-white dark:via-cyan-100 dark:to-emerald-200;
+  @apply bg-gradient-to-r from-slate-900 via-indigo-700 to-emerald-700 bg-clip-text font-bold tracking-tight text-transparent dark:from-white dark:via-cyan-200 dark:to-fuchsia-200;
 }
 
 .btn-aurora {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-teal-500 to-emerald-500 font-semibold text-white shadow-lg shadow-cyan-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-55 dark:from-cyan-400 dark:via-teal-400 dark:to-emerald-400 dark:text-slate-950;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-fuchsia-500 font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-55 dark:from-cyan-400 dark:via-emerald-400 dark:to-violet-400 dark:text-slate-950;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora-blob-a,
-  .aurora-blob-b,
-  .aurora-blob-c,
-  .aurora-beam,
-  .cyber-grid-light,
-  .cyber-grid-dark,
-  .cursor-reticle-spin {
+  .prism-blob-a,
+  .prism-blob-b,
+  .prism-blob-c,
+  .prism-sweep,
+  .prism-ring-spin,
+  .prism-grid-light,
+  .prism-grid-dark {
     animation: none;
   }
 }
