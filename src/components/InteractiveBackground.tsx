@@ -36,7 +36,7 @@ interface SparkNeedle {
   alpha: number;
 }
 
-interface PolygonPulse {
+interface StarPulse {
   x: number;
   y: number;
   size: number;
@@ -46,7 +46,7 @@ interface PolygonPulse {
   hue: number;
   alpha: number;
   lineWidth: number;
-  points: number;
+  innerRatio: number;
 }
 
 function drawDiamond(
@@ -99,7 +99,6 @@ export function InteractiveBackground() {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const spotlightRef = useRef<HTMLDivElement | null>(null);
-  const cursorFrameRef = useRef<HTMLDivElement | null>(null);
   const cursorStarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -125,10 +124,6 @@ export function InteractiveBackground() {
       lastY: height * 0.4,
       x: width * 0.5,
       y: height * 0.4,
-      frameX: width * 0.5,
-      frameY: height * 0.4,
-      frameAngle: 45,
-      frameScale: 1,
       hue: 195,
       active: false,
       hoveringInteractive: false,
@@ -137,7 +132,7 @@ export function InteractiveBackground() {
     let shards: PrismShard[] = [];
     const trail: TrailPoint[] = [];
     const sparks: SparkNeedle[] = [];
-    const pulses: PolygonPulse[] = [];
+    const pulses: StarPulse[] = [];
 
     function initShards() {
       const count = prefersReducedMotion ? 14 : width < 768 ? 24 : 42;
@@ -226,19 +221,19 @@ export function InteractiveBackground() {
       if (prefersReducedMotion) return;
 
       const baseHue = pointer.hue;
-      // Nested rotating 4-point star & diamond shockwaves (zero circles)
+      // Nested rotating 4-point starburst shockwaves (zero circles, zero squares)
       for (let i = 0; i < 3; i++) {
         pulses.push({
           x: e.clientX,
           y: e.clientY,
-          size: 10 + i * 7,
-          maxSize: 105 + i * 30,
-          angle: i * (Math.PI / 4),
+          size: 12 + i * 7,
+          maxSize: 105 + i * 28,
+          angle: i * (Math.PI / 6),
           spin: (i % 2 === 0 ? 1 : -1) * (0.018 + i * 0.006),
           hue: (baseHue + i * 65) % 360,
           alpha: 0.78 - i * 0.14,
           lineWidth: 2 - i * 0.3,
-          points: i === 1 ? 8 : 4,
+          innerRatio: i === 1 ? 0.46 : 0.32,
         });
       }
 
@@ -284,15 +279,6 @@ export function InteractiveBackground() {
 
       pointer.x += (pointer.targetX - pointer.x) * 0.16;
       pointer.y += (pointer.targetY - pointer.y) * 0.16;
-      pointer.frameX += (pointer.targetX - pointer.frameX) * 0.24;
-      pointer.frameY += (pointer.targetY - pointer.frameY) * 0.24;
-
-      // Smooth angle transition: square [ ] lock on interactive hover, rotating diamond prism otherwise
-      const targetAngle = pointer.hoveringInteractive ? 0 : (t * 24) % 360;
-      const angleDiff = ((((targetAngle - pointer.frameAngle) % 360) + 540) % 360) - 180;
-      pointer.frameAngle =
-        (pointer.frameAngle + angleDiff * (pointer.hoveringInteractive ? 0.2 : 0.08) + 360) % 360;
-      pointer.frameScale += ((pointer.hoveringInteractive ? 1.32 : 1) - pointer.frameScale) * 0.2;
 
       if (spotlightRef.current) {
         const h1 = pointer.hue;
@@ -313,23 +299,14 @@ export function InteractiveBackground() {
             ].join(', ');
       }
 
-      if (cursorFrameRef.current) {
-        if (pointer.active && !prefersReducedMotion) {
-          cursorFrameRef.current.style.opacity = '1';
-          cursorFrameRef.current.style.transform = `translate3d(${pointer.frameX.toFixed(1)}px, ${pointer.frameY.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${pointer.frameAngle.toFixed(1)}deg) scale(${pointer.frameScale.toFixed(3)})`;
-          cursorFrameRef.current.style.filter = `hue-rotate(${pointer.hue.toFixed(0)}deg)`;
-        } else {
-          cursorFrameRef.current.style.opacity = '0';
-        }
-      }
-
       if (cursorStarRef.current) {
         if (pointer.active && !prefersReducedMotion) {
           const starSpin = pointer.hoveringInteractive ? 45 : -(t * 36) % 360;
+          const starScale = pointer.hoveringInteractive ? 1.35 : 1;
           cursorStarRef.current.style.opacity = '1';
           cursorStarRef.current.style.color = `hsl(${pointer.hue.toFixed(0)}, ${sat}%, ${isDark ? 72 : 46}%)`;
           cursorStarRef.current.style.filter = `drop-shadow(0 0 8px hsla(${pointer.hue.toFixed(0)}, 95%, 58%, 0.85))`;
-          cursorStarRef.current.style.transform = `translate3d(${pointer.targetX.toFixed(1)}px, ${pointer.targetY.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${starSpin.toFixed(1)}deg)`;
+          cursorStarRef.current.style.transform = `translate3d(${pointer.targetX.toFixed(1)}px, ${pointer.targetY.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${starSpin.toFixed(1)}deg) scale(${starScale})`;
         } else {
           cursorStarRef.current.style.opacity = '0';
         }
@@ -467,7 +444,7 @@ export function InteractiveBackground() {
         ctx.fill();
       }
 
-      // 5. Expanding rotating star/diamond click pulses (zero circles)
+      // 5. Expanding rotating 4-point starburst click pulses (zero circles, zero squares)
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i]!;
         p.size += 3.6;
@@ -477,11 +454,7 @@ export function InteractiveBackground() {
           pulses.splice(i, 1);
           continue;
         }
-        if (p.points === 8) {
-          drawFourPointStar(ctx, p.x, p.y, p.size, p.size * 0.52, p.angle);
-        } else {
-          drawDiamond(ctx, p.x, p.y, p.size, p.size, p.angle);
-        }
+        drawFourPointStar(ctx, p.x, p.y, p.size, p.size * p.innerRatio, p.angle);
         ctx.strokeStyle = `hsla(${p.hue.toFixed(0)}, ${sat}%, ${prismLight}%, ${p.alpha})`;
         ctx.lineWidth = p.lineWidth;
         ctx.stroke();
@@ -500,8 +473,6 @@ export function InteractiveBackground() {
       document.removeEventListener('mouseleave', handlePointerLeave);
     };
   }, []);
-
-  const isDark = theme === 'dark';
 
   return (
     <>
@@ -523,11 +494,6 @@ export function InteractiveBackground() {
           }}
         />
 
-        {/* Crisp prismatic coordinate + diagonal mesh */}
-        <div
-          className={`absolute inset-0 ${isDark ? 'prism-grid-dark opacity-45' : 'prism-grid-light opacity-55'}`}
-        />
-
         {/* Prism shards, constellation web, comet ribbon & star pulses */}
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
@@ -535,35 +501,7 @@ export function InteractiveBackground() {
         <div ref={spotlightRef} className="absolute inset-0 transition-opacity duration-300" />
       </div>
 
-      {/* Geometric 4-corner prismatic bracket reticle + 4-point star glint (zero circles) */}
-      <div
-        ref={cursorFrameRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-50 hidden h-11 w-11 items-center justify-center transition-opacity duration-200 md:flex"
-        style={{ opacity: 0 }}
-      >
-        <svg viewBox="0 0 44 44" className="h-full w-full overflow-visible">
-          <defs>
-            <linearGradient id="prowiderPrismStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#f43f5e" />
-              <stop offset="22%" stopColor="#f59e0b" />
-              <stop offset="45%" stopColor="#10b981" />
-              <stop offset="68%" stopColor="#06b6d4" />
-              <stop offset="85%" stopColor="#6366f1" />
-              <stop offset="100%" stopColor="#ec4899" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M4 13 L4 4 L13 4 M31 4 L40 4 L40 13 M40 31 L40 40 L31 40 M13 40 L4 40 L4 31"
-            fill="none"
-            stroke="url(#prowiderPrismStroke)"
-            strokeWidth="2.2"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-          />
-        </svg>
-      </div>
-
+      {/* 4-point prismatic star pointer glint (zero circles, zero squares) */}
       <div
         ref={cursorStarRef}
         aria-hidden="true"

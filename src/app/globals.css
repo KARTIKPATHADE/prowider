@@ -70,15 +70,6 @@ body {
   }
 }
 
-@keyframes gridDrift {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 56px 56px;
-  }
-}
-
 .prism-blob-a {
   animation: prismMorphA 16s ease-in-out infinite;
 }
@@ -93,26 +84,6 @@ body {
 
 .prism-sweep {
   animation: prismSweep 14s ease-in-out infinite;
-}
-
-.prism-grid-light {
-  background-image:
-    linear-gradient(to right, rgba(6, 182, 212, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(236, 72, 153, 0.055) 1px, transparent 1px),
-    linear-gradient(135deg, rgba(99, 102, 241, 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
-  animation: gridDrift 18s linear infinite;
-}
-
-.prism-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.075) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 63, 94, 0.06) 1px, transparent 1px),
-    linear-gradient(135deg, rgba(168, 85, 247, 0.055) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
-  animation: gridDrift 18s linear infinite;
 }
 
 .glass-panel {
@@ -139,9 +110,7 @@ body {
   .prism-blob-a,
   .prism-blob-b,
   .prism-blob-c,
-  .prism-sweep,
-  .prism-grid-light,
-  .prism-grid-dark {
+  .prism-sweep {
     animation: none;
   }
 }
