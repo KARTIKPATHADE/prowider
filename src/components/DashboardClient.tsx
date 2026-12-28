@@ -253,10 +253,10 @@ export function DashboardClient() {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="bg-gradient-to-r from-white via-cyan-100 to-emerald-200 bg-clip-text text-2xl font-bold tracking-tight text-transparent">
+          <h1 className="title-gradient text-2xl">
             Provider Testing Dashboard (8 Providers)
           </h1>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             Live PostgreSQL view of leads, quotas, rotation cursors, and delivery status. Updates
             automatically via Server-Sent Events without page refresh.
           </p>
@@ -266,8 +266,8 @@ export function DashboardClient() {
           <span
             className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur ${
               neonRealtimeStatus === 'live'
-                ? 'border-cyan-400/35 bg-cyan-500/15 text-cyan-200'
-                : 'border-white/15 bg-white/5 text-slate-300'
+                ? 'border-cyan-600/30 bg-cyan-500/12 text-cyan-800 dark:border-cyan-400/35 dark:bg-cyan-500/15 dark:text-cyan-200'
+                : 'border-slate-300 bg-white/75 text-slate-600 dark:border-white/15 dark:bg-white/5 dark:text-slate-300'
             }`}
           >
             <Radio className={`h-3.5 w-3.5 ${neonRealtimeStatus === 'live' ? 'animate-pulse' : ''}`} />
@@ -276,21 +276,21 @@ export function DashboardClient() {
           <span
             className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur ${
               sseConnected
-                ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
-                : 'border-amber-400/35 bg-amber-500/15 text-amber-200'
+                ? 'border-emerald-600/30 bg-emerald-500/12 text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-200'
+                : 'border-amber-500/35 bg-amber-500/15 text-amber-900 dark:border-amber-400/35 dark:text-amber-200'
             }`}
           >
             <Radio className={`h-3.5 w-3.5 ${sseConnected ? 'animate-pulse' : ''}`} />
             {sseConnected ? 'Live SSE Connected' : 'Syncing / Reconnecting...'}
           </span>
           {lastSyncedAt && (
-            <span className="text-xs text-slate-400">Synced {lastSyncedAt}</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Synced {lastSyncedAt}</span>
           )}
           <button
             type="button"
             onClick={() => fetchDashboard(false)}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur hover:border-cyan-400/40 hover:bg-white/10"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300/90 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-800 backdrop-blur hover:border-cyan-500/40 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:border-cyan-400/40 dark:hover:bg-white/10"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             Refresh
@@ -299,15 +299,15 @@ export function DashboardClient() {
       </div>
 
       {liveBanner && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-cyan-400/35 bg-cyan-500/15 px-4 py-2.5 text-xs font-medium text-cyan-100 backdrop-blur">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-cyan-500/35 bg-cyan-500/12 px-4 py-2.5 text-xs font-medium text-cyan-950 backdrop-blur dark:border-cyan-400/35 dark:bg-cyan-500/15 dark:text-cyan-100">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-cyan-400" />
+            <span className="h-2 w-2 rounded-full bg-cyan-500 dark:bg-cyan-400" />
             <span>Live update received: {liveBanner}</span>
           </div>
           <button
             type="button"
             onClick={() => setLiveBanner(null)}
-            className="text-cyan-200 hover:underline"
+            className="text-cyan-800 hover:underline dark:text-cyan-200"
           >
             Dismiss
           </button>
@@ -315,16 +315,16 @@ export function DashboardClient() {
       )}
 
       {subscriptionNotice && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs text-amber-100 backdrop-blur">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 backdrop-blur dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-100">
           <span>{subscriptionNotice}</span>
           <div className="flex items-center gap-3">
-            <Link href="/test-tools" className="font-semibold text-amber-200 underline">
+            <Link href="/test-tools" className="font-semibold text-amber-900 underline dark:text-amber-200">
               Open /test-tools
             </Link>
             <button
               type="button"
               onClick={() => setSubscriptionNotice(null)}
-              className="text-amber-300 hover:underline"
+              className="text-amber-700 hover:underline dark:text-amber-300"
             >
               Close
             </button>
@@ -334,23 +334,23 @@ export function DashboardClient() {
 
       {data && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-xl">
-            <div className="text-xs font-medium text-slate-400">Total Enquiries</div>
-            <div className="mt-1 text-2xl font-bold text-white">{data.stats.totalLeads}</div>
+          <div className="glass-panel p-4">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Enquiries</div>
+            <div className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{data.stats.totalLeads}</div>
           </div>
-          <div className="rounded-xl border border-emerald-400/20 bg-slate-900/60 p-4 backdrop-blur-xl">
-            <div className="text-xs font-medium text-slate-400">Allocated (3 Providers Each)</div>
-            <div className="mt-1 text-2xl font-bold text-emerald-300">
+          <div className="glass-panel border-emerald-500/25 p-4 dark:border-emerald-400/20">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Allocated (3 Providers Each)</div>
+            <div className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-300">
               {data.stats.allocatedLeads}
             </div>
           </div>
-          <div className="rounded-xl border border-amber-400/20 bg-slate-900/60 p-4 backdrop-blur-xl">
-            <div className="text-xs font-medium text-slate-400">Pending Allocation</div>
-            <div className="mt-1 text-2xl font-bold text-amber-300">{data.stats.pendingLeads}</div>
+          <div className="glass-panel border-amber-500/25 p-4 dark:border-amber-400/20">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Pending Allocation</div>
+            <div className="mt-1 text-2xl font-bold text-amber-700 dark:text-amber-300">{data.stats.pendingLeads}</div>
           </div>
-          <div className="rounded-xl border border-rose-400/20 bg-slate-900/60 p-4 backdrop-blur-xl">
-            <div className="text-xs font-medium text-slate-400">Failed Email Notifications</div>
-            <div className="mt-1 text-2xl font-bold text-rose-300">
+          <div className="glass-panel border-rose-500/25 p-4 dark:border-rose-400/20">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Failed Email Notifications</div>
+            <div className="mt-1 text-2xl font-bold text-rose-600 dark:text-rose-300">
               {data.stats.failedNotifications}
             </div>
           </div>
@@ -358,12 +358,12 @@ export function DashboardClient() {
       )}
 
       {data && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-xs text-slate-300 backdrop-blur-xl">
-          <span className="font-semibold text-white">Persisted Rotation Cursors:</span>
+        <div className="glass-panel flex flex-wrap items-center gap-3 px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+          <span className="font-semibold text-slate-900 dark:text-white">Persisted Rotation Cursors:</span>
           {data.services.map((svc) => (
             <span
               key={svc.id}
-              className="rounded-lg border border-cyan-400/20 bg-slate-950/70 px-2.5 py-1 font-mono text-cyan-200"
+              className="glass-inner px-2.5 py-1 font-mono text-cyan-800 dark:text-cyan-200"
             >
               {svc.name}: cursor={svc.rotationCursor} (Mandatory:{' '}
               {svc.mandatoryProviders.join(', ')})
@@ -372,15 +372,15 @@ export function DashboardClient() {
         </div>
       )}
 
-      <div className="grid gap-3 rounded-xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-xl md:grid-cols-12">
+      <div className="glass-panel grid gap-3 p-4 md:grid-cols-12">
         <div className="relative md:col-span-5">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-cyan-400/70" />
+          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-cyan-600/75 dark:text-cyan-400/70" />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search customer name, mobile, city, or requirement..."
-            className="w-full rounded-lg border border-white/15 bg-slate-950/80 py-2 pr-3 pl-9 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+            className="ui-field py-2 pr-3 pl-9"
           />
         </div>
 
@@ -392,12 +392,12 @@ export function DashboardClient() {
               setServiceFilter(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 text-sm text-white outline-none focus:border-cyan-400"
+            className="ui-field px-3 py-2"
           >
-            <option value="ALL" className="bg-slate-900 text-white">All Services</option>
-            <option value="SERVICE_1" className="bg-slate-900 text-white">Service 1</option>
-            <option value="SERVICE_2" className="bg-slate-900 text-white">Service 2</option>
-            <option value="SERVICE_3" className="bg-slate-900 text-white">Service 3</option>
+            <option value="ALL">All Services</option>
+            <option value="SERVICE_1">Service 1</option>
+            <option value="SERVICE_2">Service 2</option>
+            <option value="SERVICE_3">Service 3</option>
           </select>
         </div>
 
@@ -409,11 +409,11 @@ export function DashboardClient() {
               setProviderFilter(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 text-sm text-white outline-none focus:border-cyan-400"
+            className="ui-field px-3 py-2"
           >
-            <option value="ALL" className="bg-slate-900 text-white">All 8 Providers</option>
+            <option value="ALL">All 8 Providers</option>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((id) => (
-              <option key={id} value={String(id)} className="bg-slate-900 text-white">
+              <option key={id} value={String(id)}>
                 Provider {id}
               </option>
             ))}
@@ -428,17 +428,17 @@ export function DashboardClient() {
               setPageSize(Number(e.target.value));
               setPage(1);
             }}
-            className="w-full rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 text-sm text-white outline-none focus:border-cyan-400"
+            className="ui-field px-3 py-2"
           >
-            <option value="5" className="bg-slate-900 text-white">5 leads / page</option>
-            <option value="10" className="bg-slate-900 text-white">10 leads / page</option>
-            <option value="20" className="bg-slate-900 text-white">20 leads / page</option>
+            <option value="5">5 leads / page</option>
+            <option value="10">10 leads / page</option>
+            <option value="20">20 leads / page</option>
           </select>
         </div>
       </div>
 
       {loading && !data ? (
-        <div className="flex items-center justify-center rounded-xl border border-white/10 bg-slate-900/60 py-16 text-sm text-cyan-200/80 backdrop-blur-xl">
+        <div className="glass-panel flex items-center justify-center py-16 text-sm text-cyan-700 dark:text-cyan-200/80">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Loading 8 providers from PostgreSQL...
         </div>
@@ -454,22 +454,24 @@ export function DashboardClient() {
             return (
               <section
                 key={provider.id}
-                className={`flex flex-col justify-between rounded-2xl border bg-slate-900/65 p-5 shadow-xl shadow-black/25 backdrop-blur-xl transition-all duration-300 ${
+                className={`glass-panel flex flex-col justify-between p-5 transition-all duration-300 ${
                   isHighlighted
-                    ? 'border-emerald-400 ring-2 ring-emerald-400/35'
-                    : 'border-white/10 hover:border-cyan-400/30'
+                    ? 'border-emerald-500 ring-2 ring-emerald-500/35 dark:border-emerald-400 dark:ring-emerald-400/35'
+                    : 'hover:border-cyan-500/35 dark:hover:border-cyan-400/30'
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-white/10">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-bold text-white">{provider.name}</h2>
+                        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                          {provider.name}
+                        </h2>
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             provider.isActive
-                              ? 'border border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
-                              : 'border border-rose-400/30 bg-rose-500/15 text-rose-300'
+                              ? 'border border-emerald-500/30 bg-emerald-500/12 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300'
+                              : 'border border-rose-500/30 bg-rose-500/12 text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-300'
                           }`}
                         >
                           {provider.isActive ? (
@@ -479,7 +481,7 @@ export function DashboardClient() {
                           )}
                           {provider.isActive ? 'Active' : 'Inactive'}
                         </span>
-                        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+                        <span className="rounded-full border border-slate-300/80 bg-slate-100/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
                           Sub: {provider.subscriptionStatus}
                         </span>
                       </div>
@@ -490,8 +492,8 @@ export function DashboardClient() {
                             key={svc.code}
                             className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                               svc.role === 'MANDATORY'
-                                ? 'bg-cyan-500/15 text-cyan-200'
-                                : 'bg-white/10 text-slate-300'
+                                ? 'bg-cyan-500/15 text-cyan-800 dark:text-cyan-200'
+                                : 'bg-slate-200/75 text-slate-700 dark:bg-white/10 dark:text-slate-300'
                             }`}
                           >
                             {svc.name} ({svc.role === 'MANDATORY' ? 'Mandatory' : 'Rotating'})
@@ -504,7 +506,7 @@ export function DashboardClient() {
                       type="button"
                       onClick={() => handleRequestSubscription(provider.id)}
                       disabled={subscribingProviderId === provider.id}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-600/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-800 transition hover:bg-cyan-500/20 disabled:opacity-50 dark:border-cyan-400/30 dark:text-cyan-200"
                     >
                       {subscribingProviderId === provider.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -515,26 +517,32 @@ export function DashboardClient() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3 rounded-xl border border-white/10 bg-slate-950/60 p-3 text-center">
+                  <div className="glass-inner grid grid-cols-3 gap-3 p-3 text-center">
                     <div>
-                      <div className="text-[11px] font-medium text-slate-400">Monthly Quota</div>
-                      <div className="text-lg font-bold text-white">
+                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        Monthly Quota
+                      </div>
+                      <div className="text-lg font-bold text-slate-900 dark:text-white">
                         {provider.monthlyQuota}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[11px] font-medium text-slate-400">
+                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                         Total Leads Received
                       </div>
-                      <div className="text-lg font-bold text-cyan-300">
+                      <div className="text-lg font-bold text-cyan-700 dark:text-cyan-300">
                         {provider.totalLeadsReceived}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[11px] font-medium text-slate-400">Remaining Quota</div>
+                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        Remaining Quota
+                      </div>
                       <div
                         className={`text-lg font-bold ${
-                          provider.remainingQuota === 0 ? 'text-rose-400' : 'text-emerald-300'
+                          provider.remainingQuota === 0
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : 'text-emerald-700 dark:text-emerald-300'
                         }`}
                       >
                         {provider.remainingQuota}
@@ -543,18 +551,18 @@ export function DashboardClient() {
                   </div>
 
                   <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] text-slate-400">
+                    <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
                       <span>Cycle usage: {provider.cycleLeadsReceived} / {provider.monthlyQuota}</span>
                       <span>{quotaPct}% remaining</span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                       <div
                         className={`h-full rounded-full transition-all ${
                           provider.remainingQuota === 0
                             ? 'bg-rose-500'
                             : provider.remainingQuota <= 3
                               ? 'bg-amber-400'
-                              : 'bg-gradient-to-r from-cyan-400 to-emerald-400'
+                              : 'bg-gradient-to-r from-cyan-500 to-emerald-500 dark:from-cyan-400 dark:to-emerald-400'
                         }`}
                         style={{ width: `${quotaPct}%` }}
                       />
@@ -562,45 +570,42 @@ export function DashboardClient() {
                   </div>
 
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-200">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
                       <span>
                         Received Leads ({provider.pagination.totalMatchingLeads} matching)
                       </span>
-                      <span className="font-normal text-slate-400">
+                      <span className="font-normal text-slate-500 dark:text-slate-400">
                         Page {provider.pagination.page} of {provider.pagination.totalPages}
                       </span>
                     </div>
 
                     {provider.leads.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-white/15 px-4 py-6 text-center text-xs text-slate-400">
+                      <div className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-xs text-slate-500 dark:border-white/15 dark:text-slate-400">
                         No received leads match the current filters.
                       </div>
                     ) : (
                       <div className="space-y-2.5">
                         {provider.leads.map((lead) => (
-                          <div
-                            key={lead.assignmentId}
-                            className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5 text-xs"
-                          >
+                          <div key={lead.assignmentId} className="glass-inner p-3.5 text-xs">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-sm font-semibold text-white">
+                                <span className="text-sm font-semibold text-slate-900 dark:text-white">
                                   {lead.customerName}
                                 </span>
-                                <span className="rounded bg-cyan-500/20 px-2 py-0.5 font-semibold text-cyan-200">
+                                <span className="rounded bg-cyan-500/15 px-2 py-0.5 font-semibold text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-200">
                                   {lead.serviceName}
                                 </span>
-                                <span className="rounded bg-white/10 px-2 py-0.5 font-medium text-slate-200">
+                                <span className="rounded bg-slate-200/80 px-2 py-0.5 font-medium text-slate-700 dark:bg-white/10 dark:text-slate-200">
                                   {lead.assignmentType}
                                 </span>
                               </div>
                               <span
                                 className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold ${
                                   lead.notificationStatus === 'SENT'
-                                    ? 'bg-emerald-500/15 text-emerald-300'
+                                    ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
                                     : lead.notificationStatus === 'FAILED'
-                                      ? 'bg-rose-500/15 text-rose-300'
-                                      : 'bg-amber-500/15 text-amber-200'
+                                      ? 'bg-rose-500/15 text-rose-800 dark:text-rose-300'
+                                      : 'bg-amber-500/15 text-amber-900 dark:text-amber-200'
                                 }`}
                               >
                                 {lead.notificationStatus === 'FAILED' ? (
@@ -612,34 +617,34 @@ export function DashboardClient() {
                               </span>
                             </div>
 
-                            <div className="mt-2 flex flex-wrap items-center gap-4 text-slate-300">
+                            <div className="mt-2 flex flex-wrap items-center gap-4 text-slate-600 dark:text-slate-300">
                               <span className="inline-flex items-center gap-1 font-mono">
-                                <Phone className="h-3 w-3 text-cyan-400/70" />
+                                <Phone className="h-3 w-3 text-cyan-600/75 dark:text-cyan-400/70" />
                                 {lead.mobileNumber}
                               </span>
                               <span className="inline-flex items-center gap-1">
-                                <MapPin className="h-3 w-3 text-cyan-400/70" />
+                                <MapPin className="h-3 w-3 text-cyan-600/75 dark:text-cyan-400/70" />
                                 {lead.city}
                               </span>
-                              <span className="text-slate-400">
+                              <span className="text-slate-500 dark:text-slate-400">
                                 Received: {new Date(lead.assignedAt).toLocaleString()}
                               </span>
                             </div>
 
-                            <p className="mt-1.5 text-slate-200">{lead.description}</p>
+                            <p className="mt-1.5 text-slate-700 dark:text-slate-200">{lead.description}</p>
                             {lead.attachmentKey && (
                               <a
                                 href={`/api/storage/attachments?key=${encodeURIComponent(lead.attachmentKey)}&download=1`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-300 hover:underline"
+                                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-700 hover:underline dark:text-cyan-300"
                               >
                                 <Paperclip className="h-3 w-3" />
                                 Download Brief ({lead.attachmentKey.split('/').pop()})
                               </a>
                             )}
                             {lead.notificationError && (
-                              <p className="mt-1 text-[11px] text-rose-300">
+                              <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-300">
                                 Delivery error: {lead.notificationError}
                               </p>
                             )}
@@ -656,8 +661,8 @@ export function DashboardClient() {
       )}
 
       {data && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-sm backdrop-blur-xl">
-          <div className="text-xs text-slate-300">
+        <div className="glass-panel flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+          <div className="text-xs text-slate-600 dark:text-slate-300">
             Global pagination across provider lead lists &middot; Page {page}
           </div>
           <div className="flex items-center gap-2">
@@ -665,7 +670,7 @@ export function DashboardClient() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               Previous
@@ -676,7 +681,7 @@ export function DashboardClient() {
                 !data.providers.some((p) => page < p.pagination.totalPages)
               }
               onClick={() => setPage((p) => p + 1)}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
             >
               Next
               <ChevronRight className="h-3.5 w-3.5" />

@@ -199,14 +199,14 @@ export function EnquiryFormClient() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
       <div className="space-y-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-600/25 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-700 dark:border-cyan-400/30 dark:text-cyan-300">
           <Sparkles className="h-3.5 w-3.5" />
           Public Customer Enquiry Form — Automatic 3-Provider Distribution
         </div>
-        <h1 className="bg-gradient-to-r from-white via-cyan-100 to-emerald-200 bg-clip-text text-2xl font-bold tracking-tight text-transparent sm:text-3xl">
+        <h1 className="title-gradient text-2xl sm:text-3xl">
           Request a Service
         </h1>
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-slate-600 dark:text-slate-300">
           No login or provider selection is required. Submit your requirement below and Prowider
           automatically delivers it to three eligible providers according to persistent allocation
           rules.
@@ -218,8 +218,8 @@ export function EnquiryFormClient() {
           role="alert"
           className={`rounded-xl border p-4 backdrop-blur-xl ${
             errorCode === 'DUPLICATE_ENQUIRY'
-              ? 'border-amber-400/40 bg-amber-500/15 text-amber-100'
-              : 'border-rose-400/40 bg-rose-500/15 text-rose-100'
+              ? 'border-amber-400/50 bg-amber-50/90 text-amber-950 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100'
+              : 'border-rose-400/50 bg-rose-50/90 text-rose-950 dark:border-rose-400/40 dark:bg-rose-500/15 dark:text-rose-100'
           }`}
         >
           <div className="flex items-start gap-3">
@@ -233,13 +233,13 @@ export function EnquiryFormClient() {
               <p className="text-sm">{errorMsg}</p>
               {errorCode === 'DUPLICATE_ENQUIRY' && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="text-xs text-amber-200">
+                  <span className="text-xs text-amber-800 dark:text-amber-200">
                     Tip: The same mobile number can submit enquiries for different services.
                   </span>
                   <button
                     type="button"
                     onClick={handleTryAnotherService}
-                    className="rounded-lg bg-amber-400 px-3 py-1 text-xs font-semibold text-slate-950 hover:bg-amber-300"
+                    className="rounded-lg bg-amber-600 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-500 dark:bg-amber-400 dark:text-slate-950 dark:hover:bg-amber-300"
                   >
                     Switch Service Type
                   </button>
@@ -251,32 +251,32 @@ export function EnquiryFormClient() {
       )}
 
       {result ? (
-        <div className="space-y-5 rounded-2xl border border-white/10 bg-slate-900/65 p-6 shadow-2xl shadow-cyan-950/30 backdrop-blur-xl">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-4">
+        <div className="glass-panel space-y-5 p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/80 pb-4 dark:border-white/10">
             <div className="flex items-start gap-3">
               {result.lead.status === 'ALLOCATED' ? (
-                <CheckCircle2 className="mt-0.5 h-6 w-6 text-emerald-400" />
+                <CheckCircle2 className="mt-0.5 h-6 w-6 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <Clock className="mt-0.5 h-6 w-6 text-amber-400" />
+                <Clock className="mt-0.5 h-6 w-6 text-amber-600 dark:text-amber-400" />
               )}
               <div>
-                <h2 className="text-lg font-bold text-white">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                   {result.lead.status === 'ALLOCATED'
                     ? 'Enquiry Submitted & Distributed to 3 Providers'
                     : 'Enquiry Saved — Marked Pending Allocation'}
                 </h2>
-                <p className="text-xs text-slate-400">
-                  Lead ID: <span className="font-mono text-cyan-300">{result.lead.id}</span>{' '}
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Lead ID: <span className="font-mono text-cyan-700 dark:text-cyan-300">{result.lead.id}</span>{' '}
                   &middot; {result.lead.serviceName} &middot; Mobile:{' '}
-                  <span className="font-mono text-slate-200">{result.lead.mobileNumber}</span>
+                  <span className="font-mono text-slate-800 dark:text-slate-200">{result.lead.mobileNumber}</span>
                 </p>
               </div>
             </div>
             <span
               className={`rounded-full px-3 py-1 text-xs font-semibold ${
                 result.lead.status === 'ALLOCATED'
-                  ? 'border border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
-                  : 'border border-amber-400/35 bg-amber-500/15 text-amber-200'
+                  ? 'border border-emerald-500/35 bg-emerald-500/15 text-emerald-800 dark:border-emerald-400/35 dark:text-emerald-300'
+                  : 'border border-amber-500/35 bg-amber-500/15 text-amber-900 dark:border-amber-400/35 dark:text-amber-200'
               }`}
             >
               {result.lead.status}
@@ -284,10 +284,10 @@ export function EnquiryFormClient() {
           </div>
 
           {result.lead.status === 'PENDING_ALLOCATION' && result.lead.pendingReason && (
-            <div className="rounded-xl border border-amber-400/35 bg-amber-500/15 p-4 text-sm text-amber-100">
+            <div className="rounded-xl border border-amber-400/40 bg-amber-50/90 p-4 text-sm text-amber-950 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-100">
               <div className="font-semibold">Allocation Pending Reason</div>
               <p className="mt-1">{result.lead.pendingReason}</p>
-              <p className="mt-1 text-xs text-amber-200/80">
+              <p className="mt-1 text-xs text-amber-800 dark:text-amber-200/80">
                 Your enquiry is safely stored in PostgreSQL and was not partially assigned. It can
                 be retried once eligible providers are active with quota.
               </p>
@@ -296,30 +296,34 @@ export function EnquiryFormClient() {
 
           {result.assignedProviders.length > 0 && (
             <div className="space-y-2.5">
-              <h3 className="text-sm font-semibold text-slate-200">Assigned Service Providers</h3>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                Assigned Service Providers
+              </h3>
               <div className="grid gap-3 sm:grid-cols-3">
                 {result.assignedProviders.map((provider) => {
                   const notif = result.notifications.find((n) => n.providerId === provider.id);
                   return (
                     <div
                       key={provider.id}
-                      className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5"
+                      className="glass-inner p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-white">{provider.name}</span>
+                        <span className="font-semibold text-slate-900 dark:text-white">
+                          {provider.name}
+                        </span>
                         <span
                           className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                             provider.role === 'MANDATORY'
-                              ? 'bg-cyan-500/20 text-cyan-200'
-                              : 'bg-emerald-500/20 text-emerald-200'
+                              ? 'bg-cyan-500/15 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-200'
+                              : 'bg-emerald-500/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200'
                           }`}
                         >
                           {provider.role}
                         </span>
                       </div>
                       {notif && (
-                        <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-300">
-                          <Mail className="h-3.5 w-3.5 text-cyan-300" />
+                        <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                          <Mail className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-300" />
                           <span>Email: {notif.status}</span>
                         </div>
                       )}
@@ -331,41 +335,35 @@ export function EnquiryFormClient() {
           )}
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:brightness-110"
-            >
+            <Link href="/dashboard" className="btn-aurora px-4 py-2 text-sm">
               View on Provider Dashboard
               <ArrowRight className="h-4 w-4" />
             </Link>
             <button
               type="button"
               onClick={handleTryAnotherService}
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10"
+              className="rounded-xl border border-slate-300 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
             >
               Submit Another Service (Same Mobile)
             </button>
             <button
               type="button"
               onClick={handleResetBlank}
-              className="rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/5"
+              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
             >
               New Customer Enquiry
             </button>
           </div>
         </div>
       ) : (
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-5 rounded-2xl border border-white/10 bg-slate-900/65 p-6 shadow-2xl shadow-cyan-950/30 backdrop-blur-xl"
-        >
+        <form onSubmit={handleSubmit} className="glass-panel space-y-5 p-6">
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="customerName"
-                className="mb-1.5 block text-sm font-medium text-slate-200"
+                className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200"
               >
-                Customer Name <span className="text-rose-400">*</span>
+                Customer Name <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <input
                 id="customerName"
@@ -377,22 +375,22 @@ export function EnquiryFormClient() {
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="e.g. Aarav Sharma"
-                className="w-full rounded-xl border border-white/15 bg-slate-950/75 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                className="ui-field px-3.5 py-2.5"
               />
               {fieldErrors.customerName && (
-                <p className="mt-1 text-xs text-rose-400">{fieldErrors.customerName}</p>
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{fieldErrors.customerName}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="mobileNumber"
-                className="mb-1.5 block text-sm font-medium text-slate-200"
+                className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200"
               >
-                Mobile Number <span className="text-rose-400">*</span>
+                Mobile Number <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <div className="relative">
-                <Phone className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-cyan-400/70" />
+                <Phone className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-cyan-600/75 dark:text-cyan-400/70" />
                 <input
                   id="mobileNumber"
                   name="mobileNumber"
@@ -401,19 +399,19 @@ export function EnquiryFormClient() {
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value)}
                   placeholder="e.g. 9999999999"
-                  className="w-full rounded-xl border border-white/15 bg-slate-950/75 py-2.5 pr-3.5 pl-9 font-mono text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                  className="ui-field py-2.5 pr-3.5 pl-9 font-mono"
                 />
               </div>
               {fieldErrors.mobileNumber && (
-                <p className="mt-1 text-xs text-rose-400">{fieldErrors.mobileNumber}</p>
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{fieldErrors.mobileNumber}</p>
               )}
             </div>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label htmlFor="city" className="mb-1.5 block text-sm font-medium text-slate-200">
-                City <span className="text-rose-400">*</span>
+              <label htmlFor="city" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                City <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <input
                 id="city"
@@ -425,33 +423,35 @@ export function EnquiryFormClient() {
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="e.g. Pune"
-                className="w-full rounded-xl border border-white/15 bg-slate-950/75 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                className="ui-field px-3.5 py-2.5"
               />
-              {fieldErrors.city && <p className="mt-1 text-xs text-rose-400">{fieldErrors.city}</p>}
+              {fieldErrors.city && (
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{fieldErrors.city}</p>
+              )}
             </div>
 
             <div>
               <label
                 htmlFor="serviceType"
-                className="mb-1.5 block text-sm font-medium text-slate-200"
+                className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200"
               >
-                Service Type <span className="text-rose-400">*</span>
+                Service Type <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <select
                 id="serviceType"
                 name="serviceType"
                 value={serviceType}
                 onChange={(e) => setServiceType(e.target.value as ServiceCode)}
-                className="w-full rounded-xl border border-white/15 bg-slate-950/85 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                className="ui-field px-3.5 py-2.5"
               >
                 {SERVICES_CONFIG.map((svc) => (
-                  <option key={svc.code} value={svc.code} className="bg-slate-900 text-white">
+                  <option key={svc.code} value={svc.code}>
                     {svc.name}
                   </option>
                 ))}
               </select>
               {fieldErrors.serviceType && (
-                <p className="mt-1 text-xs text-rose-400">{fieldErrors.serviceType}</p>
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{fieldErrors.serviceType}</p>
               )}
             </div>
           </div>
@@ -466,19 +466,21 @@ export function EnquiryFormClient() {
                   onClick={() => setServiceType(svc.code)}
                   className={`rounded-xl border p-3 text-left transition ${
                     selected
-                      ? 'border-cyan-400 bg-cyan-500/15 ring-1 ring-cyan-400/70'
-                      : 'border-white/10 bg-slate-950/50 hover:border-white/25 hover:bg-white/5'
+                      ? 'border-cyan-500 bg-cyan-500/12 ring-1 ring-cyan-500/60 dark:border-cyan-400 dark:bg-cyan-500/15 dark:ring-cyan-400/70'
+                      : 'border-slate-200/90 bg-slate-50/70 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-slate-950/50 dark:hover:border-white/25 dark:hover:bg-white/5'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-white">{svc.name}</span>
+                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {svc.name}
+                    </span>
                     {selected && (
-                      <span className="rounded bg-gradient-to-r from-cyan-400 to-emerald-400 px-1.5 py-0.5 text-[10px] font-bold text-slate-950">
+                      <span className="rounded bg-gradient-to-r from-cyan-500 to-emerald-500 px-1.5 py-0.5 text-[10px] font-bold text-white dark:from-cyan-400 dark:to-emerald-400 dark:text-slate-950">
                         Selected
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-slate-300">{svc.description}</p>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{svc.description}</p>
                 </button>
               );
             })}
@@ -488,15 +490,15 @@ export function EnquiryFormClient() {
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="description"
-                className="block text-sm font-medium text-slate-200"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
               >
-                Description of the Requirement <span className="text-rose-400">*</span>
+                Description of the Requirement <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <button
                 type="button"
                 disabled={aiLoading}
                 onClick={handleAiTriage}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/15 px-2.5 py-1 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-600/30 bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-800 hover:bg-cyan-500/20 disabled:opacity-50 dark:border-cyan-400/35 dark:bg-cyan-500/15 dark:text-cyan-200 dark:hover:bg-cyan-500/25"
               >
                 {aiLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -516,28 +518,28 @@ export function EnquiryFormClient() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe your service requirement, timeline, and location details..."
-              className="w-full rounded-xl border border-white/15 bg-slate-950/75 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+              className="ui-field px-3.5 py-2.5"
             />
             {aiNotice && (
-              <p className="mt-1.5 rounded-lg border border-cyan-400/25 bg-cyan-500/10 px-3 py-1.5 text-xs text-cyan-200">
+              <p className="mt-1.5 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3 py-1.5 text-xs text-cyan-900 dark:border-cyan-400/25 dark:text-cyan-200">
                 {aiNotice}
               </p>
             )}
             {fieldErrors.description && (
-              <p className="mt-1 text-xs text-rose-400">{fieldErrors.description}</p>
+              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{fieldErrors.description}</p>
             )}
           </div>
 
-          <div className="rounded-xl border border-dashed border-cyan-400/30 bg-slate-950/50 p-3.5">
+          <div className="rounded-xl border border-dashed border-cyan-600/35 bg-slate-50/75 p-3.5 dark:border-cyan-400/30 dark:bg-slate-950/50">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs text-slate-300">
-                <Paperclip className="h-4 w-4 text-cyan-400" />
+              <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+                <Paperclip className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                 <span>
                   Optional Requirement Brief (stored in private Neon Object Storage bucket{' '}
-                  <code className="font-mono text-cyan-300">uploads</code>)
+                  <code className="font-mono text-cyan-700 dark:text-cyan-300">uploads</code>)
                 </span>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15">
                 {uploadingFile ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
@@ -548,7 +550,7 @@ export function EnquiryFormClient() {
               </label>
             </div>
             {attachmentKey && (
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-300">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-700 dark:text-emerald-300">
                 <span>
                   Uploaded: <span className="font-semibold">{attachmentName}</span> (
                   <span className="font-mono">{attachmentKey}</span>)
@@ -558,7 +560,7 @@ export function EnquiryFormClient() {
                     href={attachmentUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold underline hover:text-emerald-200"
+                    className="font-semibold underline hover:text-emerald-900 dark:hover:text-emerald-200"
                   >
                     Presigned Link
                   </a>
@@ -567,15 +569,15 @@ export function EnquiryFormClient() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-4 dark:border-white/10">
+            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>Duplicate enquiries for the same mobile &amp; service are blocked at DB level.</span>
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-aurora px-5 py-2.5 text-sm"
             >
               {submitting ? (
                 <>

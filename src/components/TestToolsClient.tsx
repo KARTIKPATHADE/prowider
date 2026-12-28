@@ -451,7 +451,7 @@ export function TestToolsClient() {
 
   if (!authChecked) {
     return (
-      <div className="mx-auto flex max-w-4xl items-center justify-center px-4 py-16 text-sm text-cyan-200/80">
+      <div className="mx-auto flex max-w-4xl items-center justify-center px-4 py-16 text-sm text-cyan-700 dark:text-cyan-200/80">
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         Verifying session...
       </div>
@@ -461,27 +461,29 @@ export function TestToolsClient() {
   if (!authenticated) {
     return (
       <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-        <div className="space-y-5 rounded-2xl border border-white/10 bg-slate-900/65 p-6 shadow-2xl shadow-cyan-950/30 backdrop-blur-xl">
+        <div className="glass-panel space-y-5 p-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/30 bg-amber-500/15 text-amber-300">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/35 bg-amber-500/15 text-amber-700 dark:border-amber-400/30 dark:text-amber-300">
               <Lock className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="text-lg font-bold text-white">Protected Testing Console</h1>
-              <p className="text-xs text-slate-400">
+              <h1 className="text-lg font-bold text-slate-900 dark:text-white">
+                Protected Testing Console
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Restricted to authorized evaluators &amp; admins
               </p>
             </div>
           </div>
 
-          <p className="text-xs leading-relaxed text-slate-300">
+          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             Testing actions—such as webhook signature simulation, subscription activation, quota
             resets, and provider toggles—are server-protected so ordinary visitors cannot activate
             subscriptions or bypass payment verification.
           </p>
 
           {authError && (
-            <div className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">
+            <div className="rounded-xl border border-rose-500/35 bg-rose-50/90 px-3.5 py-2.5 text-xs text-rose-900 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-200">
               {authError}
             </div>
           )}
@@ -490,12 +492,12 @@ export function TestToolsClient() {
             <div>
               <label
                 htmlFor="accessKey"
-                className="mb-1.5 block text-xs font-semibold text-slate-200"
+                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200"
               >
                 Evaluator Access Key
               </label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-cyan-400/70" />
+                <KeyRound className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-cyan-600/75 dark:text-cyan-400/70" />
                 <input
                   id="accessKey"
                   type="password"
@@ -503,16 +505,12 @@ export function TestToolsClient() {
                   value={accessKeyInput}
                   onChange={(e) => setAccessKeyInput(e.target.value)}
                   placeholder="Enter TEST_TOOLS_SECRET"
-                  className="w-full rounded-xl border border-white/15 bg-slate-950/80 py-2 pr-3 pl-9 font-mono text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                  className="ui-field py-2 pr-3 pl-9 font-mono"
                 />
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={authLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:brightness-110 disabled:opacity-60"
-            >
+            <button type="submit" disabled={authLoading} className="btn-aurora w-full px-4 py-2.5 text-sm">
               {authLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
               Unlock Testing Panel
             </button>
@@ -526,10 +524,10 @@ export function TestToolsClient() {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="bg-gradient-to-r from-white via-cyan-100 to-emerald-200 bg-clip-text text-2xl font-bold tracking-tight text-transparent">
+          <h1 className="title-gradient text-2xl">
             Testing &amp; Reliability Panel
           </h1>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             Automated concurrency tests, signed webhook simulations, quota monitoring, and error
             recovery without Postman or external scripts.
           </p>
@@ -540,7 +538,7 @@ export function TestToolsClient() {
             type="button"
             disabled={busyAction !== null}
             onClick={handleVerifyNeonStack}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-600/35 bg-cyan-500/12 px-3 py-1.5 text-xs font-semibold text-cyan-800 hover:bg-cyan-500/20 disabled:opacity-50 dark:border-cyan-400/35 dark:bg-cyan-500/15 dark:text-cyan-200 dark:hover:bg-cyan-500/25"
           >
             <Zap className="h-3.5 w-3.5" />
             Verify Neon Stack
@@ -548,7 +546,7 @@ export function TestToolsClient() {
           <button
             type="button"
             onClick={() => fetchState()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-white/10"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh State
@@ -557,7 +555,7 @@ export function TestToolsClient() {
             type="button"
             disabled={busyAction !== null}
             onClick={handleResetEnvironment}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/35 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-500/20 disabled:opacity-50 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Reset Test DB
@@ -565,7 +563,7 @@ export function TestToolsClient() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-white/10"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
           >
             <LogOut className="h-3.5 w-3.5" />
             Lock Console
@@ -574,17 +572,17 @@ export function TestToolsClient() {
       </div>
 
       {state && (
-        <section className="rounded-2xl border border-white/10 bg-slate-900/65 p-4 backdrop-blur-xl">
+        <section className="glass-panel p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-white">
-              <Database className="h-4 w-4 text-cyan-400" />
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+              <Database className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
               Live PostgreSQL Integrity Invariants
             </div>
             <span
               className={`rounded-full px-3 py-0.5 text-xs font-semibold ${
                 state.invariants.allHealthy
-                  ? 'border border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
-                  : 'border border-rose-400/30 bg-rose-500/15 text-rose-300'
+                  ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300'
+                  : 'border border-rose-500/30 bg-rose-500/15 text-rose-800 dark:border-rose-400/30 dark:text-rose-300'
               }`}
             >
               {state.invariants.allHealthy ? 'ALL INVARIANTS PASS' : 'INVARIANT VIOLATION DETECTED'}
@@ -602,12 +600,12 @@ export function TestToolsClient() {
             ].map(([label, count]) => (
               <div
                 key={String(label)}
-                className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-xs"
+                className="glass-inner flex items-center justify-between px-3 py-2 text-xs"
               >
-                <span className="text-slate-300">{label}</span>
+                <span className="text-slate-600 dark:text-slate-300">{label}</span>
                 <span
                   className={`font-mono font-bold ${
-                    count === 0 ? 'text-emerald-300' : 'text-rose-400'
+                    count === 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-400'
                   }`}
                 >
                   {String(count)}
@@ -622,35 +620,37 @@ export function TestToolsClient() {
         <section
           className={`rounded-2xl border p-4 backdrop-blur-xl ${
             lastOperation.ok
-              ? 'border-emerald-400/35 bg-emerald-500/10'
-              : 'border-amber-400/35 bg-amber-500/10'
+              ? 'border-emerald-500/35 bg-emerald-50/85 dark:border-emerald-400/35 dark:bg-emerald-500/10'
+              : 'border-amber-500/35 bg-amber-50/85 dark:border-amber-400/35 dark:bg-amber-500/10'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-bold text-white">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
               {lastOperation.ok ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <AlertTriangle className="h-4 w-4 text-amber-300" />
+                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300" />
               )}
               <span>{lastOperation.title}</span>
             </div>
-            <span className="font-mono text-xs text-slate-300">
+            <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
               {lastOperation.durationMs}ms &middot; {lastOperation.timestamp}
             </span>
           </div>
-          <p className="mt-1.5 text-sm font-medium text-slate-100">{lastOperation.summary}</p>
-          <pre className="mt-3 max-h-56 overflow-auto rounded-xl border border-white/10 bg-slate-950/90 p-3 font-mono text-[11px] text-cyan-100">
+          <p className="mt-1.5 text-sm font-medium text-slate-800 dark:text-slate-100">
+            {lastOperation.summary}
+          </p>
+          <pre className="mt-3 max-h-56 overflow-auto rounded-xl border border-slate-300/60 bg-slate-900 p-3 font-mono text-[11px] text-cyan-100 dark:border-white/10 dark:bg-slate-950/90">
             {JSON.stringify(lastOperation.details, null, 2)}
           </pre>
         </section>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/65 p-5 backdrop-blur-xl">
+        <section className="glass-panel space-y-4 p-5">
           <div className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-cyan-400" />
-            <h2 className="text-base font-bold text-white">
+            <Zap className="h-5 w-5 text-cyan-600 dark:text-cyan-400" />
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               1. Lead &amp; Simultaneous Concurrency Tests
             </h2>
           </div>
@@ -659,7 +659,7 @@ export function TestToolsClient() {
             <div>
               <label
                 htmlFor="testService"
-                className="mb-1 block text-xs font-semibold text-slate-300"
+                className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
                 Target Service
               </label>
@@ -667,22 +667,22 @@ export function TestToolsClient() {
                 id="testService"
                 value={selectedService}
                 onChange={(e) => setSelectedService(e.target.value as ServiceCode | 'MIXED')}
-                className="w-full rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 text-sm text-white"
+                className="ui-field px-3 py-2"
               >
-                <option value="SERVICE_1" className="bg-slate-900 text-white">Service 1 (P1 + rotate P2,3,4)</option>
-                <option value="SERVICE_2" className="bg-slate-900 text-white">Service 2 (P5 + rotate P6,7,8)</option>
-                <option value="SERVICE_3" className="bg-slate-900 text-white">Service 3 (P1,4 + rotate P2,3,5,6,7,8)</option>
-                <option value="MIXED" className="bg-slate-900 text-white">Mixed Services (1, 2, 3)</option>
+                <option value="SERVICE_1">Service 1 (P1 + rotate P2,3,4)</option>
+                <option value="SERVICE_2">Service 2 (P5 + rotate P6,7,8)</option>
+                <option value="SERVICE_3">Service 3 (P1,4 + rotate P2,3,5,6,7,8)</option>
+                <option value="MIXED">Mixed Services (1, 2, 3)</option>
               </select>
             </div>
 
             <div className="flex items-end">
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-xs font-medium text-slate-200">
+              <label className="glass-inner flex cursor-pointer items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200">
                 <input
                   type="checkbox"
                   checked={simulateNotifFailure}
                   onChange={(e) => setSimulateNotifFailure(e.target.checked)}
-                  className="h-4 w-4 rounded border-white/25 bg-slate-900 text-cyan-400"
+                  className="h-4 w-4 rounded border-slate-300 text-cyan-600 dark:border-white/25 dark:bg-slate-900 dark:text-cyan-400"
                 />
                 Simulate Email Failure on Lead #1
               </label>
@@ -694,7 +694,7 @@ export function TestToolsClient() {
               type="button"
               disabled={busyAction !== null}
               onClick={() => handleGenerateLeads(1)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-4 py-2.5 text-xs font-semibold text-slate-950 hover:brightness-110 disabled:opacity-50"
+              className="btn-aurora px-4 py-2.5 text-xs"
             >
               {busyAction === 'leads-1' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -708,7 +708,7 @@ export function TestToolsClient() {
               type="button"
               disabled={busyAction !== null}
               onClick={() => handleGenerateLeads(10)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-violet-400 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 dark:bg-violet-500 dark:hover:bg-violet-400"
             >
               {busyAction === 'leads-10' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -736,22 +736,22 @@ export function TestToolsClient() {
               type="button"
               disabled={busyAction !== null}
               onClick={handleDuplicateRuleTest}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-100 hover:bg-white/10 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/80 px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-white disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
             >
               {busyAction === 'dup-test' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               )}
               Test Duplicate &amp; Cross-Service Rule
             </button>
           </div>
         </section>
 
-        <section className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/65 p-5 backdrop-blur-xl">
+        <section className="glass-panel space-y-4 p-5">
           <div className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-emerald-400" />
-            <h2 className="text-base font-bold text-white">
+            <CreditCard className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               2. Subscription &amp; Payment Webhook Simulations
             </h2>
           </div>
@@ -759,7 +759,7 @@ export function TestToolsClient() {
           <div>
             <label
               htmlFor="webhookProvider"
-              className="mb-1 block text-xs font-semibold text-slate-300"
+              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
               Target Provider
             </label>
@@ -767,10 +767,10 @@ export function TestToolsClient() {
               id="webhookProvider"
               value={String(selectedProviderId)}
               onChange={(e) => setSelectedProviderId(Number(e.target.value))}
-              className="w-full rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 text-sm text-white"
+              className="ui-field px-3 py-2"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8].map((id) => (
-                <option key={id} value={String(id)} className="bg-slate-900 text-white">
+                <option key={id} value={String(id)}>
                   Provider {id}
                 </option>
               ))}
@@ -782,9 +782,9 @@ export function TestToolsClient() {
               type="button"
               disabled={busyAction !== null}
               onClick={handleCreatePendingSubscription}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs font-semibold text-slate-100 hover:bg-white/10 disabled:opacity-50 sm:col-span-2"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/80 px-3 py-2.5 text-xs font-semibold text-slate-800 hover:bg-white disabled:opacity-50 sm:col-span-2 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
             >
-              <CreditCard className="h-4 w-4 text-cyan-300" />
+              <CreditCard className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />
               Step A: Create Pending Subscription (POST /api/subscribe)
             </button>
 
@@ -792,7 +792,7 @@ export function TestToolsClient() {
               type="button"
               disabled={busyAction !== null}
               onClick={() => handleSimulateWebhook('success')}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
             >
               <CheckCircle2 className="h-4 w-4" />
               Simulate Successful Payment
@@ -802,7 +802,7 @@ export function TestToolsClient() {
               type="button"
               disabled={busyAction !== null}
               onClick={() => handleSimulateWebhook('failed')}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-3 py-2.5 text-xs font-semibold text-white hover:bg-rose-400 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-3 py-2.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50 dark:bg-rose-500 dark:hover:bg-rose-400"
             >
               <AlertTriangle className="h-4 w-4" />
               Simulate Failed Payment
@@ -812,7 +812,7 @@ export function TestToolsClient() {
               type="button"
               disabled={busyAction !== null}
               onClick={() => handleSimulateWebhook('duplicate')}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3 py-2.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/12 px-3 py-2.5 text-xs font-semibold text-amber-900 hover:bg-amber-500/20 disabled:opacity-50 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
             >
               <RotateCcw className="h-4 w-4" />
               Trigger Duplicate Webhook Event
@@ -822,7 +822,7 @@ export function TestToolsClient() {
               type="button"
               disabled={busyAction !== null}
               onClick={() => handleSimulateWebhook('invalid_signature')}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-400/35 bg-rose-500/15 px-3 py-2.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/12 px-3 py-2.5 text-xs font-semibold text-rose-800 hover:bg-rose-500/20 disabled:opacity-50 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
             >
               <ShieldAlert className="h-4 w-4" />
               Test Invalid Webhook Signature
@@ -832,14 +832,14 @@ export function TestToolsClient() {
       </div>
 
       {state && (
-        <section className="space-y-3 rounded-2xl border border-white/10 bg-slate-900/65 p-5 backdrop-blur-xl">
+        <section className="glass-panel space-y-3 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-white">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               3. Provider Quotas &amp; Active Controls
             </h2>
-            <div className="flex flex-wrap gap-2 text-xs text-slate-300">
+            <div className="flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-300">
               {state.services.map((s) => (
-                <span key={s.id} className="rounded border border-white/10 bg-slate-950/70 px-2 py-0.5 font-mono text-cyan-200">
+                <span key={s.id} className="glass-inner px-2 py-0.5 font-mono text-cyan-800 dark:text-cyan-200">
                   {s.name} cursor={s.rotationCursor}
                 </span>
               ))}
@@ -849,7 +849,7 @@ export function TestToolsClient() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-white/10 text-slate-400">
+                <tr className="border-b border-slate-200 text-slate-500 dark:border-white/10 dark:text-slate-400">
                   <th className="py-2 pr-3 font-semibold">Provider</th>
                   <th className="py-2 pr-3 font-semibold">Services &amp; Roles</th>
                   <th className="py-2 pr-3 font-semibold">Status</th>
@@ -860,42 +860,48 @@ export function TestToolsClient() {
                   <th className="py-2 font-semibold">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-slate-200/80 dark:divide-white/10">
                 {state.providers.map((p) => (
                   <tr key={p.id}>
-                    <td className="py-2.5 pr-3 font-semibold text-white">{p.name}</td>
-                    <td className="py-2.5 pr-3 text-slate-300">
+                    <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-white">{p.name}</td>
+                    <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">
                       {p.servicesOffered.join(', ')}
                     </td>
                     <td className="py-2.5 pr-3">
                       <span
                         className={`rounded-full px-2 py-0.5 font-semibold ${
                           p.isActive
-                            ? 'bg-emerald-500/15 text-emerald-300'
-                            : 'bg-rose-500/15 text-rose-300'
+                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-rose-500/15 text-rose-800 dark:text-rose-300'
                         }`}
                       >
                         {p.isActive ? 'ACTIVE' : 'INACTIVE'}
                       </span>
                     </td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-200">
+                    <td className="py-2.5 pr-3 font-mono text-slate-700 dark:text-slate-200">
                       {p.subscriptionStatus}
                     </td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-200">{p.monthlyQuota}</td>
+                    <td className="py-2.5 pr-3 font-mono text-slate-700 dark:text-slate-200">
+                      {p.monthlyQuota}
+                    </td>
                     <td
                       className={`py-2.5 pr-3 font-mono font-bold ${
-                        p.remainingQuota === 0 ? 'text-rose-400' : 'text-emerald-300'
+                        p.remainingQuota === 0
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-emerald-700 dark:text-emerald-300'
                       }`}
                     >
                       {p.remainingQuota}
                     </td>
-                    <td className="py-2.5 pr-3 font-mono text-cyan-300">{p.totalLeadsReceived}</td>
+                    <td className="py-2.5 pr-3 font-mono text-cyan-700 dark:text-cyan-300">
+                      {p.totalLeadsReceived}
+                    </td>
                     <td className="py-2.5">
                       <button
                         type="button"
                         disabled={busyAction !== null}
                         onClick={() => handleToggleProviderActive(p.id, p.isActive)}
-                        className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-100 hover:bg-white/10"
+                        className="rounded-lg border border-slate-300 bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
                       >
                         {p.isActive ? 'Deactivate' : 'Activate'}
                       </button>
@@ -910,16 +916,16 @@ export function TestToolsClient() {
 
       {state && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="space-y-3 rounded-2xl border border-white/10 bg-slate-900/65 p-5 backdrop-blur-xl">
+          <section className="glass-panel space-y-3 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 4. Pending Lead Allocations ({state.pendingLeads.length})
               </h2>
               <button
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => handleRetry('allocations')}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-emerald-400 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:brightness-110 disabled:opacity-50"
+                className="btn-aurora rounded-lg px-3 py-1.5 text-xs"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Retry Pending Allocations
@@ -927,7 +933,7 @@ export function TestToolsClient() {
             </div>
 
             {state.pendingLeads.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-white/15 p-4 text-xs text-slate-400">
+              <p className="rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-500 dark:border-white/15 dark:text-slate-400">
                 No pending lead allocations. Exhaust a mandatory provider&apos;s quota or deactivate
                 them, then submit a lead to test pending allocation capture.
               </p>
@@ -936,26 +942,26 @@ export function TestToolsClient() {
                 {state.pendingLeads.map((lead) => (
                   <div
                     key={lead.id}
-                    className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-3 text-xs"
+                    className="rounded-xl border border-amber-500/35 bg-amber-50/85 p-3 text-xs dark:border-amber-400/35 dark:bg-amber-500/10"
                   >
-                    <div className="flex items-center justify-between font-semibold text-white">
+                    <div className="flex items-center justify-between font-semibold text-slate-900 dark:text-white">
                       <span>
                         {lead.customerName} ({lead.serviceName})
                       </span>
-                      <span className="font-mono text-amber-200">{lead.mobileNumber}</span>
+                      <span className="font-mono text-amber-800 dark:text-amber-200">{lead.mobileNumber}</span>
                     </div>
-                    <p className="mt-1 text-amber-200">{lead.pendingReason}</p>
+                    <p className="mt-1 text-amber-900 dark:text-amber-200">{lead.pendingReason}</p>
                   </div>
                 ))}
               </div>
             )}
           </section>
 
-          <section className="space-y-3 rounded-2xl border border-white/10 bg-slate-900/65 p-5 backdrop-blur-xl">
+          <section className="glass-panel space-y-3 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <MailWarning className="h-5 w-5 text-rose-400" />
-                <h2 className="text-base font-bold text-white">
+                <MailWarning className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   5. Failed Notifications Recovery ({state.failedNotifications.length})
                 </h2>
               </div>
@@ -963,7 +969,7 @@ export function TestToolsClient() {
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => handleRetry('notifications')}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Retry Failed Notifications
@@ -971,7 +977,7 @@ export function TestToolsClient() {
             </div>
 
             {state.failedNotifications.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-white/15 p-4 text-xs text-slate-400">
+              <p className="rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-500 dark:border-white/15 dark:text-slate-400">
                 No failed email notifications. Enable &ldquo;Simulate Email Failure on Lead
                 #1&rdquo; above and generate a lead to test recovery without duplicate lead
                 assignments.
@@ -981,17 +987,17 @@ export function TestToolsClient() {
                 {state.failedNotifications.map((notif) => (
                   <div
                     key={notif.id}
-                    className="rounded-xl border border-rose-400/35 bg-rose-500/10 p-3 text-xs"
+                    className="rounded-xl border border-rose-500/35 bg-rose-50/85 p-3 text-xs dark:border-rose-400/35 dark:bg-rose-500/10"
                   >
-                    <div className="flex items-center justify-between font-semibold text-white">
+                    <div className="flex items-center justify-between font-semibold text-slate-900 dark:text-white">
                       <span>
                         {notif.providerName} &larr; {notif.customerName} ({notif.serviceName})
                       </span>
-                      <span className="font-mono text-rose-300">
+                      <span className="font-mono text-rose-700 dark:text-rose-300">
                         Attempts: {notif.attemptCount}
                       </span>
                     </div>
-                    <p className="mt-1 text-rose-200">{notif.lastError}</p>
+                    <p className="mt-1 text-rose-800 dark:text-rose-200">{notif.lastError}</p>
                   </div>
                 ))}
               </div>
@@ -1002,39 +1008,41 @@ export function TestToolsClient() {
 
       {state && (
         <section className="grid gap-6 lg:grid-cols-2">
-          <div className="space-y-3 rounded-2xl border border-white/10 bg-slate-900/65 p-5 backdrop-blur-xl">
-            <h2 className="text-base font-bold text-white">
+          <div className="glass-panel space-y-3 p-5">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               6. Subscription Payments ({state.recentPayments.length})
             </h2>
             <div className="max-h-64 overflow-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-slate-400">
+                  <tr className="border-b border-slate-200 text-slate-500 dark:border-white/10 dark:text-slate-400">
                     <th className="py-1.5 pr-2">Order</th>
                     <th className="py-1.5 pr-2">Provider</th>
                     <th className="py-1.5 pr-2">Status</th>
                     <th className="py-1.5">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/10">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-white/10">
                   {state.recentPayments.map((p) => (
                     <tr key={p.id}>
-                      <td className="py-2 pr-2 font-mono text-cyan-200">{p.gatewayOrderId}</td>
-                      <td className="py-2 pr-2 text-slate-200">{p.providerName}</td>
+                      <td className="py-2 pr-2 font-mono text-cyan-700 dark:text-cyan-200">
+                        {p.gatewayOrderId}
+                      </td>
+                      <td className="py-2 pr-2 text-slate-800 dark:text-slate-200">{p.providerName}</td>
                       <td className="py-2 pr-2">
                         <span
                           className={`rounded px-2 py-0.5 font-semibold ${
                             p.status === 'SUCCEEDED'
-                              ? 'bg-emerald-500/15 text-emerald-300'
+                              ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
                               : p.status === 'FAILED'
-                                ? 'bg-rose-500/15 text-rose-300'
-                                : 'bg-amber-500/15 text-amber-200'
+                                ? 'bg-rose-500/15 text-rose-800 dark:text-rose-300'
+                                : 'bg-amber-500/15 text-amber-900 dark:text-amber-200'
                           }`}
                         >
                           {p.status}
                         </span>
                       </td>
-                      <td className="py-2 text-slate-300">
+                      <td className="py-2 text-slate-600 dark:text-slate-300">
                         {p.failureReason ?? (p.lastEventId ? `Event: ${p.lastEventId}` : 'Awaiting webhook')}
                       </td>
                     </tr>
@@ -1044,35 +1052,39 @@ export function TestToolsClient() {
             </div>
           </div>
 
-          <div className="space-y-3 rounded-2xl border border-white/10 bg-slate-900/65 p-5 backdrop-blur-xl">
-            <h2 className="text-base font-bold text-white">
+          <div className="glass-panel space-y-3 p-5">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               7. Webhook Event Audit Log ({state.recentEvents.length})
             </h2>
             <div className="max-h-64 overflow-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-slate-400">
+                  <tr className="border-b border-slate-200 text-slate-500 dark:border-white/10 dark:text-slate-400">
                     <th className="py-1.5 pr-2">Event ID</th>
                     <th className="py-1.5 pr-2">Type</th>
                     <th className="py-1.5 pr-2">Sig</th>
                     <th className="py-1.5">Result</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/10">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-white/10">
                   {state.recentEvents.map((ev) => (
                     <tr key={ev.id}>
-                      <td className="py-2 pr-2 font-mono text-cyan-200">{ev.eventId ?? '(rejected)'}</td>
-                      <td className="py-2 pr-2 text-slate-200">{ev.eventType}</td>
+                      <td className="py-2 pr-2 font-mono text-cyan-700 dark:text-cyan-200">
+                        {ev.eventId ?? '(rejected)'}
+                      </td>
+                      <td className="py-2 pr-2 text-slate-800 dark:text-slate-200">{ev.eventType}</td>
                       <td className="py-2 pr-2">
                         <span
                           className={`font-semibold ${
-                            ev.signatureValid ? 'text-emerald-300' : 'text-rose-400'
+                            ev.signatureValid
+                              ? 'text-emerald-700 dark:text-emerald-300'
+                              : 'text-rose-600 dark:text-rose-400'
                           }`}
                         >
                           {ev.signatureValid ? 'VALID' : 'INVALID'}
                         </span>
                       </td>
-                      <td className="py-2 font-mono text-[11px] text-slate-300">
+                      <td className="py-2 font-mono text-[11px] text-slate-600 dark:text-slate-300">
                         {ev.processingResult}
                       </td>
                     </tr>
