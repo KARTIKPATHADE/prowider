@@ -40,7 +40,13 @@ export function getPool(): Pool {
 export function getDb(): PrismaClient {
   if (!globalForDb.__prowiderPrisma) {
     const adapter = new PrismaPg(getPool());
-    globalForDb.__prowiderPrisma = new PrismaClient({ adapter });
+    globalForDb.__prowiderPrisma = new PrismaClient({
+      adapter,
+      transactionOptions: {
+        maxWait: 20_000,
+        timeout: 30_000,
+      },
+    });
   }
   return globalForDb.__prowiderPrisma;
 }
