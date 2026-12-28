@@ -36,7 +36,7 @@ interface SparkNeedle {
   alpha: number;
 }
 
-interface StarPulse {
+interface PolygonPulse {
   x: number;
   y: number;
   size: number;
@@ -46,7 +46,7 @@ interface StarPulse {
   hue: number;
   alpha: number;
   lineWidth: number;
-  innerRatio: number;
+  points: number;
 }
 
 function drawDiamond(
@@ -132,7 +132,7 @@ export function InteractiveBackground() {
     let shards: PrismShard[] = [];
     const trail: TrailPoint[] = [];
     const sparks: SparkNeedle[] = [];
-    const pulses: StarPulse[] = [];
+    const pulses: PolygonPulse[] = [];
 
     function initShards() {
       const count = prefersReducedMotion ? 14 : width < 768 ? 24 : 42;
@@ -221,19 +221,19 @@ export function InteractiveBackground() {
       if (prefersReducedMotion) return;
 
       const baseHue = pointer.hue;
-      // Nested rotating 4-point starburst shockwaves (zero circles, zero squares)
+      // Nested rotating 4-point star & diamond shockwaves (zero circles)
       for (let i = 0; i < 3; i++) {
         pulses.push({
           x: e.clientX,
           y: e.clientY,
-          size: 12 + i * 7,
-          maxSize: 105 + i * 28,
-          angle: i * (Math.PI / 6),
+          size: 10 + i * 7,
+          maxSize: 105 + i * 30,
+          angle: i * (Math.PI / 4),
           spin: (i % 2 === 0 ? 1 : -1) * (0.018 + i * 0.006),
           hue: (baseHue + i * 65) % 360,
           alpha: 0.78 - i * 0.14,
           lineWidth: 2 - i * 0.3,
-          innerRatio: i === 1 ? 0.46 : 0.32,
+          points: i === 1 ? 8 : 4,
         });
       }
 
@@ -444,7 +444,7 @@ export function InteractiveBackground() {
         ctx.fill();
       }
 
-      // 5. Expanding rotating 4-point starburst click pulses (zero circles, zero squares)
+      // 5. Expanding rotating star/diamond click pulses (zero circles)
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i]!;
         p.size += 3.6;
@@ -454,7 +454,11 @@ export function InteractiveBackground() {
           pulses.splice(i, 1);
           continue;
         }
-        drawFourPointStar(ctx, p.x, p.y, p.size, p.size * p.innerRatio, p.angle);
+        if (p.points === 8) {
+          drawFourPointStar(ctx, p.x, p.y, p.size, p.size * 0.52, p.angle);
+        } else {
+          drawDiamond(ctx, p.x, p.y, p.size, p.size, p.angle);
+        }
         ctx.strokeStyle = `hsla(${p.hue.toFixed(0)}, ${sat}%, ${prismLight}%, ${p.alpha})`;
         ctx.lineWidth = p.lineWidth;
         ctx.stroke();
@@ -473,6 +477,8 @@ export function InteractiveBackground() {
       document.removeEventListener('mouseleave', handlePointerLeave);
     };
   }, []);
+
+  const isDark = theme === 'dark';
 
   return (
     <>
@@ -494,6 +500,11 @@ export function InteractiveBackground() {
           }}
         />
 
+        {/* Crisp prismatic coordinate + diagonal mesh */}
+        <div
+          className={`absolute inset-0 ${isDark ? 'prism-grid-dark opacity-45' : 'prism-grid-light opacity-55'}`}
+        />
+
         {/* Prism shards, constellation web, comet ribbon & star pulses */}
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
@@ -501,7 +512,7 @@ export function InteractiveBackground() {
         <div ref={spotlightRef} className="absolute inset-0 transition-opacity duration-300" />
       </div>
 
-      {/* 4-point prismatic star pointer glint (zero circles, zero squares) */}
+      {/* 4-point prismatic star glint */}
       <div
         ref={cursorStarRef}
         aria-hidden="true"
